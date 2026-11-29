@@ -1,5 +1,10 @@
+import { useRef, useState } from "react";
+import { competitions } from "../data/competitions";
 import type { Match } from "../engine/types";
 import { NextDaily } from "./NextDaily";
+import { copyLink, saveCard, sendCard, shareCaption, type ShareOutcome, type ShareTarget } from "./share";
+import { cardToFile, ShareCard } from "./ShareCard";
+import { shareCardFileName, type CardInput } from "./shareCardLayout";
 import type { FieldResult, GoalCard, ResultsView, TeamResults } from "./results";
 import { colorVars, CompetitionBar, LegalNote, PixelIcon } from "./shared";
 
@@ -135,6 +140,130 @@ function TeamHalf({ team }: { team: TeamResults }) {
   );
 }
 
+/** What to tell the player after Send, Save or Copy link (nothing when the share menu handled it). */
+const SHARE_MESSAGE: Record<ShareOutcome | "link-copied", string | null> = {
+  shared: null,
+  cancelled: null,
+  copied: "Image copied! Paste it to your friends.",
+  "link-copied": "Link copied!",
+  saved: "Image saved.",
+  failed: "Couldn't share from this browser. Try again.",
+};
+
+/**
+ * Puts a PNG on the clipboard, so it can be pasted into a chat, with the
+ * caption as plain text in the same item: the app you paste into picks the
+ * format it wants (most chats take the image).
+ */
+async function copyImageToClipboard(file: File, caption: string) {
+  if (typeof ClipboardItem === "undefined" || !navigator.clipboard?.write) throw new Error("no image clipboard");
+  const text = new Blob([caption], { type: "text/plain" });
+  await navigator.clipboard.write([new ClipboardItem({ [file.type]: file, "text/plain": text })]);
+}
+
+/** Downloads a file: a temporary link with a file name, clicked once. */
+function downloadFile(file: File) {
+  const url = URL.createObjectURL(file);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = file.name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/**
+ * Sharing today's result without spoilers (share.ts, shareCardLayout.ts).
+ * A Share button opens a window (the browser's <dialog>, which handles focus
+ * and the Escape key) with the result card, Send (the image: the phone's
+ * share menu, or copied on a computer), Save and Close.
+ */
+function ShareSection({ match, label, view }: { match: Match; label: string; view: ResultsView }) {
+  const [open, setOpen] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const canvas = useRef<HTMLCanvasElement | null>(null);
+  // Where friends can play, shown on the card: e.g. "yahliarbel1.github.io/scordle"
+  const site = `${window.location.host}${import.meta.env.BASE_URL}`.replace(/\/$/, "");
+  const competition = competitions[match.competitionId]?.name ?? match.competition;
+  const card: CardInput = {
+    label,
+    total: view.total,
+    result: view.result.kind,
+    site,
+    home: match.homeTeam,
+    away: match.awayTeam,
+    competition: `${competition} · ${match.date.slice(0, 4)}`.toUpperCase(),
+  };
+
+  const show = () => {
+    setMessage(null);
+    setOpen(true);
+    dialog.current?.showModal();
+  };
+  const close = () => dialog.current?.close();
+
+  // The share menu only on touch screens (phones, tablets); on a computer,
+  // Windows' or macOS' share window is clumsy, so we copy the image instead.
+  const target = (): ShareTarget => {
+    const touch = window.matchMedia("(pointer: coarse)").matches;
+    return {
+      share: touch && navigator.share ? (data) => navigator.share(data) : undefined,
+      canShare: navigator.canShare ? (data) => navigator.canShare(data) : undefined,
+      copyImage: copyImageToClipboard,
+      copyText: (text) => navigator.clipboard.writeText(text),
+      download: downloadFile,
+    };
+  };
+  // Where friends can play, e.g. https://yahliarbel1.github.io/scordle/
+  const siteUrl = `${window.location.origin}${import.meta.env.BASE_URL}`;
+  const cardFile = async () => (canvas.current ? cardToFile(canvas.current, shareCardFileName(label)) : null);
+
+  const share = async () => {
+    const file = await cardFile();
+    // A clickable link to the site goes with the image as its caption.
+    setMessage(SHARE_MESSAGE[file ? await sendCard(file, shareCaption(siteUrl), target()) : "failed"]);
+  };
+  const copySiteLink = async () => setMessage(SHARE_MESSAGE[await copyLink(siteUrl, target())]);
+  const save = async () => {
+    const file = await cardFile();
+    setMessage(SHARE_MESSAGE[file ? saveCard(file, target()) : "failed"]);
+  };
+
+  return (
+    <>
+      <button type="button" className="arcade-btn primary share-open" onClick={show}>
+        <span className="mode-title">Share</span>
+        <span className="mode-text">Challenge your friends. No spoilers.</span>
+      </button>
+
+      <dialog ref={dialog} className="share-dialog" aria-label="Share your result" onClose={() => setOpen(false)}>
+        {/* The card is only drawn while the window is open. */}
+        {open && <ShareCard input={card} onReady={(c) => (canvas.current = c)} />}
+        <div className="share-buttons">
+          <button type="button" className="arcade-btn primary share-btn" onClick={share}>
+            <span className="mode-title">Send</span>
+          </button>
+          <button type="button" className="arcade-btn secondary share-btn" onClick={save}>
+            <span className="mode-title">Save</span>
+          </button>
+        </div>
+        <p className="share-message pixel" aria-live="polite">
+          {message}
+        </p>
+        {/* Most chats only take the image when it's pasted: this sends the link too. */}
+        <div className="share-links">
+          <button type="button" className="share-close pixel" onClick={copySiteLink}>
+            Copy link
+          </button>
+          <button type="button" className="share-close pixel" onClick={close}>
+            Close
+          </button>
+        </div>
+      </dialog>
+    </>
+  );
+}
+
 export function ResultsScreen({ match, view, day, label, onHome, onReplay }: ResultsScreenProps) {
   const { summary } = view;
 
@@ -197,7 +326,11 @@ export function ResultsScreen({ match, view, day, label, onHome, onReplay }: Res
         ))}
       </div>
 
-      <button type="button" className="arcade-btn primary next-btn" onClick={onHome}>
+      {/* After the goal-by-goal breakdown: once you've seen how you did, share it. */}
+      <ShareSection match={match} label={label} view={view} />
+
+      {/* Dark, so Share above it stands out as the main action. */}
+      <button type="button" className="arcade-btn secondary next-btn" onClick={onHome}>
         <span className="mode-title">Back to home</span>
       </button>
 

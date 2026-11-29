@@ -44,7 +44,11 @@ await rm(OUT, { recursive: true, force: true });
 await mkdir(OUT, { recursive: true });
 
 // Start the app (the same server as `npm run dev`) on a free port.
-const server = await createServer({ server: { port: 0 }, logLevel: "error" });
+// The dev server watches the project for changes; not our own screenshots.
+const server = await createServer({
+  server: { port: 0, watch: { ignored: [`**/${OUT}/**`] } },
+  logLevel: "error",
+});
 await server.listen();
 const url = server.resolvedUrls?.local[0];
 
@@ -171,6 +175,34 @@ try {
       console.log(`  ${OUT}/badge-${kind}.png`);
     }
   }
+
+  // "Share" opens the share window with the card; "Send" (on a computer)
+  // must put the card image on the clipboard.
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  const shareButton = page.getByRole("button", { name: /^Share Challenge/ });
+  await shareButton.scrollIntoViewIfNeeded();
+  await shot("results-share-button");
+  await shareButton.click();
+  await page.getByRole("button", { name: "Send" }).click();
+  // Sending first turns the card into a PNG, which takes a moment: wait for the message.
+  await page.locator(".share-message").filter({ hasText: /\w/ }).waitFor();
+  const clipboard = await page.evaluate(async () => (await navigator.clipboard.read()).flatMap((item) => item.types));
+  const message = await page.locator(".share-message").textContent();
+  console.log(`Send: "${message}" (clipboard holds: ${clipboard.join(", ")})`);
+  if (!clipboard.includes("image/png") || !clipboard.includes("text/plain")) process.exitCode = 1;
+  await shot("share");
+
+  // "Copy link" must put the site's address on the clipboard.
+  await page.getByRole("button", { name: "Copy link" }).click();
+  await page.locator(".share-message").filter({ hasText: "Link copied" }).waitFor();
+  console.log(`Copy link: ${await page.evaluate(() => navigator.clipboard.readText())}`);
+
+  // "Save" must download the result card as a PNG.
+  const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Save" }).click()]);
+  await download.saveAs(`${OUT}/share-card.png`);
+  console.log(`Save: ${download.suggestedFilename()} -> ${OUT}/share-card.png`);
+  // Close the share window (the rest of the script uses the results screen).
+  await page.getByRole("button", { name: "Close" }).click();
 
   // "Watch again" must start the animation over from kick-off.
   await page.getByRole("button", { name: /Watch again/ }).click();
