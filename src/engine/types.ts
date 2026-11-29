@@ -37,6 +37,14 @@ export interface Team {
 }
 
 /**
+ * How a goal was scored, when a source says so. Only set pieces: data
+ * providers tag penalties on every match, and match reports name direct
+ * free kicks. Anything else (or unknown) is left out and counts as open play.
+ */
+export type GoalKind = "penalty" | "free-kick";
+export const GOAL_KINDS: readonly GoalKind[] = ["penalty", "free-kick"];
+
+/**
  * A real goal (SPEC 6.1).
  * `team` is the side the goal counts for. For an own goal this is the
  * opponent of the scorer's team (SPEC 5.3).
@@ -49,6 +57,8 @@ export interface GoalEvent {
   scorer: string;
   assist: string | null;
   ownGoal: boolean;
+  /** Set only when a source states it; missing means open play or unknown. */
+  kind?: GoalKind;
 }
 
 export interface Match {

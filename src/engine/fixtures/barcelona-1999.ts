@@ -67,8 +67,8 @@ export const barcelona1999: Match = {
   },
   finalScore: { home: 2, away: 1 },
   events: [
-    // Direct free kick.
-    { type: "goal", team: "away", minute: 6, extra: 0, scorer: "basler", assist: null, ownGoal: false },
+    // Direct free kick (Wikipedia's description of the goal).
+    { type: "goal", team: "away", minute: 6, extra: 0, scorer: "basler", assist: null, ownGoal: false, kind: "free-kick" },
     // Giggs's mishit shot, turned in by Sheringham.
     { type: "goal", team: "home", minute: 90, extra: 1, scorer: "sheringham", assist: "giggs", ownGoal: false },
     // Beckham corner, Sheringham flick-on, Solskjær finish.

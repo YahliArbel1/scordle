@@ -1,4 +1,4 @@
-import { MAX_GOALS_PER_TEAM, type GoalEvent, type Match, type Side } from "../engine/types";
+import { GOAL_KINDS, MAX_GOALS_PER_TEAM, type GoalEvent, type Match, type Side } from "../engine/types";
 import { competitions as defaultCompetitions, type Competition } from "./competitions";
 
 const HEX_COLOR = /^#[0-9a-f]{6}$/i;
@@ -163,6 +163,17 @@ export function validateMatch(
         problems.push(
           `${name}: assist "${goal.assist}" is not in the ${teams[goal.team].name} player list`,
         );
+      }
+    }
+
+    // Kind: one of the known set pieces. A penalty or a direct free kick is
+    // struck straight at goal, so it has no assist and is never an own goal.
+    if (goal.kind !== undefined) {
+      if (!GOAL_KINDS.includes(goal.kind)) {
+        problems.push(`${name}: kind "${goal.kind}" must be one of ${GOAL_KINDS.join(", ")}`);
+      } else {
+        if (goal.assist !== null) problems.push(`${name}: a ${goal.kind} has no assist`);
+        if (goal.ownGoal) problems.push(`${name}: an own goal cannot be a ${goal.kind}`);
       }
     }
 

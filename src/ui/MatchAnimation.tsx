@@ -8,7 +8,7 @@ import { cardsByEvent, minuteLabel, playerName, type FieldResult, type ResultsVi
 import { browserStorage } from "./savedGuess";
 import { colorVars, CompetitionBar, PixelIcon } from "./shared";
 import { GoalScene } from "./GoalScene";
-import { ballLandsAt, SCENE_MS, shotTarget } from "./sceneFrames";
+import { ballLandsAt, SCENE_MS, scenesForMatch } from "./sceneFrames";
 import { cuesBetween, goalCues, loadMuted, pointsCues, saveMuted } from "./sound";
 import { playCue, stopAll } from "./synth";
 import { advance, buildTimeline, SPEEDS, timelineAt, type Speed, type TimelineFrame } from "./timeline";
@@ -39,6 +39,8 @@ const MAX_FRAME_MS = 100;
 export function MatchAnimation({ match, view, onDone }: MatchAnimationProps) {
   const timeline = useMemo(() => buildTimeline(match), [match]);
   const cards = useMemo(() => cardsByEvent(match, view), [match, view]);
+  // Each goal's scene, chosen from the data (penalty, own goal, or open play).
+  const scenes = useMemo(() => scenesForMatch(match.id, match.events), [match]);
   const [elapsed, setElapsed] = useState(0);
   const [speed, setSpeed] = useState<Speed>(1);
   // Sounds are on unless the player muted them before (remembered in the browser).
@@ -87,7 +89,7 @@ export function MatchAnimation({ match, view, onDone }: MatchAnimationProps) {
   // hits the net in the scene, and your points when the goal card shows them.
   const goalT = frame.current ? elapsed - frame.current.atMs : null;
   const landed =
-    frame.current && goalT! >= ballLandsAt(match.events[frame.current.eventIndex]!.ownGoal)
+    frame.current && goalT! >= ballLandsAt(scenes[frame.current.eventIndex]!.scene)
       ? frame.current.eventIndex
       : null;
   const cardShown = frame.current && goalT! >= SCENE_MS ? frame.current.eventIndex : null;
@@ -133,6 +135,7 @@ export function MatchAnimation({ match, view, onDone }: MatchAnimationProps) {
   // The scorer plays for the other team on an own goal.
   const scorerTeam =
     current && (current.team === "home") !== current.ownGoal ? match.homeTeam : match.awayTeam;
+  const opponentTeam = scorerTeam === match.homeTeam ? match.awayTeam : match.homeTeam;
   const scorerNumber = current ? scorerTeam.players.find((p) => p.id === current.scorer)?.number ?? 0 : 0;
   // Your points so far: each goal's points as it happens, and the result's at full time.
   const points =
@@ -203,12 +206,13 @@ export function MatchAnimation({ match, view, onDone }: MatchAnimationProps) {
       <div className="anim-goal-slot" aria-live="polite">
         {showScene && current && (
           <GoalScene
+            scene={scenes[frame.current!.eventIndex]!.scene}
+            target={scenes[frame.current!.eventIndex]!.target}
             scorerColors={scorerTeam.colors}
+            opponentColors={opponentTeam.colors}
             number={scorerNumber}
-            target={shotTarget(frame.current!.eventIndex)}
             crowd={[match.homeTeam.colors, match.awayTeam.colors]}
             t={sceneT}
-            ownGoal={current.ownGoal}
           />
         )}
         {!showScene && current && currentTeam && currentCard && (

@@ -9,7 +9,8 @@
 // Roberto comes from Wikipedia's description of the goal (his cross into the
 // box). The other goals have no named passer in either source, so they are
 // null: two penalties, a free kick, an own goal, and the goals by Suárez and
-// Cavani.
+// Cavani. The two penalties and the direct free kick are marked with `kind`
+// from the same sources' description of each goal.
 
 import type { Match } from "../types";
 
@@ -77,12 +78,12 @@ export const barcelona2017: Match = {
     // Kurzawa, trying to block a shot from Iniesta, turned it into his own net.
     { type: "goal", team: "home", minute: 40, extra: 0, scorer: "kurzawa", assist: null, ownGoal: true },
     // Penalty after Meunier fouled Neymar.
-    { type: "goal", team: "home", minute: 50, extra: 0, scorer: "messi", assist: null, ownGoal: false },
+    { type: "goal", team: "home", minute: 50, extra: 0, scorer: "messi", assist: null, ownGoal: false, kind: "penalty" },
     { type: "goal", team: "away", minute: 62, extra: 0, scorer: "cavani", assist: null, ownGoal: false },
     // Direct free kick.
-    { type: "goal", team: "home", minute: 88, extra: 0, scorer: "neymar", assist: null, ownGoal: false },
+    { type: "goal", team: "home", minute: 88, extra: 0, scorer: "neymar", assist: null, ownGoal: false, kind: "free-kick" },
     // Penalty after Suárez went down in the box.
-    { type: "goal", team: "home", minute: 90, extra: 1, scorer: "neymar", assist: null, ownGoal: false },
+    { type: "goal", team: "home", minute: 90, extra: 1, scorer: "neymar", assist: null, ownGoal: false, kind: "penalty" },
     // Neymar's cross into the box, Sergi Roberto's finish in the last seconds.
     { type: "goal", team: "home", minute: 90, extra: 5, scorer: "sergi-roberto", assist: "neymar", ownGoal: false },
   ],
