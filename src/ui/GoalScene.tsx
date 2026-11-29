@@ -5,6 +5,7 @@ import { useEffect, useRef } from "react";
 import type { Colors } from "../engine/types";
 import {
   BALL_SPRITES,
+  DEFENDER,
   GOAL,
   KEEPER_DIVE_LEFT,
   KEEPER_DIVE_RIGHT,
@@ -12,28 +13,30 @@ import {
   kitFor,
   NUMBER_TOP,
   numberSprite,
-  ownGoalSceneAt,
+  PENALTY_SPOT,
   SCENE_HEIGHT,
   SCENE_WIDTH,
   SCORER_FRAMES,
   SCORER_WIDTH,
-  sceneAt,
+  sceneFrameAt,
   shade,
+  type SceneKind,
   type ShotTarget,
   type Sprite,
 } from "./sceneFrames";
 
 interface GoalSceneProps {
-  /** Colors of the team the scorer plays for. */
-  scorerColors: Colors;
-  number: number;
+  /** Which scene (sceneFor picks it from the data) and where the ball goes. */
+  scene: SceneKind;
   target: ShotTarget;
+  /** Colors of the team the scorer plays for, and of the other team (defenders). */
+  scorerColors: Colors;
+  opponentColors: Colors;
+  number: number;
   /** Both teams' colors, for the crowd behind the goal. */
   crowd: [Colors, Colors];
   /** Milliseconds into the scene. */
   t: number;
-  /** An own goal plays its own scene: a cross deflected in off the defender. */
-  ownGoal: boolean;
 }
 
 /** On-screen size of one scene pixel. */
@@ -67,13 +70,13 @@ function seeded(seed: number) {
   };
 }
 
-export function GoalScene({ scorerColors, number, target, crowd, t, ownGoal }: GoalSceneProps) {
+export function GoalScene({ scene, target, scorerColors, opponentColors, number, crowd, t }: GoalSceneProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     const ctx = canvasRef.current?.getContext("2d");
     if (!ctx) return;
-    const frame = ownGoal ? ownGoalSceneAt(t) : sceneAt(t, target);
+    const frame = sceneFrameAt(scene, t, target);
 
     // Night sky and the crowd behind the goal, in both teams' colors:
     // fans as 2x2 heads-and-shirts, so they read as people, not noise.
@@ -109,7 +112,8 @@ export function GoalScene({ scorerColors, number, target, crowd, t, ownGoal }: G
       ctx.fillRect(90 + spread, y, 1, 1);
     }
     ctx.fillRect(20, boxBottom, 77, 1);
-    ctx.fillRect(57, 58, 2, 1);
+    // Penalty spot, under the ball's resting place in the penalty scene.
+    ctx.fillRect(PENALTY_SPOT.x + 1, PENALTY_SPOT.y + 3, 3, 1);
 
     // Net: a fine mesh behind the goal mouth, shifted by a pixel while it ripples.
     ctx.fillStyle = "rgba(220, 232, 238, 0.45)";
@@ -143,6 +147,25 @@ export function GoalScene({ scorerColors, number, target, crowd, t, ownGoal }: G
     ctx.fillRect(GOAL.right, GOAL.top, 2, GOAL.line - GOAL.top + 1);
     ctx.fillRect(GOAL.left - 1, GOAL.top - 1, GOAL.right - GOAL.left + 3, 2);
 
+    // Other players: defenders in the opponent's kit facing us, teammates in
+    // the scorer's kit from behind with no number (never a real player).
+    const kit = kitFor(scorerColors);
+    const opponentKit = kitFor(opponentColors);
+    const kitPalette = (k: typeof kit) => ({
+      P: k.shirt,
+      p: k.shirtShadow,
+      S: k.trim,
+      K: SKIN,
+      k: shade(SKIN, 0.2),
+      H: HAIR,
+      O: k.trim,
+      B: BOOTS,
+    });
+    for (const extra of frame.extras) {
+      if (extra.team === "defender") drawSprite(ctx, DEFENDER, extra.x, extra.y, kitPalette(opponentKit));
+      else if (extra.sprite !== "defend") drawSprite(ctx, SCORER_FRAMES[extra.sprite], extra.x, extra.y, kitPalette(kit));
+    }
+
     // Ball.
     drawSprite(ctx, BALL_SPRITES[frame.ball.size][frame.ball.spin], frame.ball.x, frame.ball.y, {
       W: "#ffffff",
@@ -150,21 +173,11 @@ export function GoalScene({ scorerColors, number, target, crowd, t, ownGoal }: G
     });
 
     // The scorer, from behind, with his number on his back.
-    const kit = kitFor(scorerColors);
-    drawSprite(ctx, SCORER_FRAMES[frame.scorer.frame], frame.scorer.x, frame.scorer.y, {
-      P: kit.shirt,
-      p: kit.shirtShadow,
-      S: kit.trim,
-      K: SKIN,
-      k: shade(SKIN, 0.2),
-      H: HAIR,
-      O: kit.trim,
-      B: BOOTS,
-    });
+    drawSprite(ctx, SCORER_FRAMES[frame.scorer.frame], frame.scorer.x, frame.scorer.y, kitPalette(kit));
     const digits = numberSprite(number);
     const numberX = frame.scorer.x + Math.floor((SCORER_WIDTH - digits[0]!.length) / 2);
     drawSprite(ctx, digits, numberX, frame.scorer.y + NUMBER_TOP, { "#": kit.number });
-  }, [scorerColors, number, target, crowd, t, ownGoal]);
+  }, [scene, target, scorerColors, opponentColors, number, crowd, t]);
 
   return (
     <canvas

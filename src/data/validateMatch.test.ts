@@ -122,6 +122,44 @@ describe("validateMatch", () => {
       expectProblem(m, "an own goal cannot have an assist");
     });
 
+    describe("goal kind", () => {
+      it("accepts a penalty or a free kick with no assist", () => {
+        for (const kind of ["penalty", "free-kick"] as const) {
+          const m = broken((m) => {
+            m.events[0]!.assist = null;
+            m.events[0]!.kind = kind;
+          });
+          expect(validateMatch(m)).toEqual([]);
+        }
+      });
+
+      it("rejects an assist on a penalty", () => {
+        // Maldini 1' has an assist (Pirlo).
+        expectProblem(
+          broken((m) => (m.events[0]!.kind = "penalty")),
+          "a penalty has no assist",
+        );
+      });
+
+      it("rejects a kind it doesn't know", () => {
+        const m = broken((m) => {
+          m.events[0]!.assist = null;
+          (m.events[0] as { kind?: string }).kind = "header";
+        });
+        expectProblem(m, 'kind "header" must be one of penalty, free-kick');
+      });
+
+      it("rejects an own goal from a set piece", () => {
+        const m = broken((m) => {
+          m.events[0]!.ownGoal = true;
+          m.events[0]!.scorer = "riise";
+          m.events[0]!.assist = null;
+          m.events[0]!.kind = "free-kick";
+        });
+        expectProblem(m, "an own goal cannot be a free-kick");
+      });
+    });
+
     it("rejects an assist from the other team", () => {
       expectProblem(
         broken((m) => (m.events[0]!.assist = "gerrard")),

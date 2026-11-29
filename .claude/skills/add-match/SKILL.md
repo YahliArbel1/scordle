@@ -51,7 +51,10 @@ Collect, for both teams:
   before using it. Benches have at least 5 players (`validateMatch` checks);
   if you can't find the unused ones, stop and tell the user rather than
   listing only the players who came on;
-- every goal: scorer, minute (stoppage time as `45+2` / `90+3`), assist, own goal.
+- every goal: scorer, minute (stoppage time as `45+2` / `90+3`), assist, own goal,
+  and whether it was a **penalty** or a **direct free kick** (only if a source
+  says so; anything else, including headers and indirect free kicks, is open
+  play and gets no kind).
 
 Sources:
 - **Source 1: English Wikipedia's article on the match** (finals and famous
@@ -140,6 +143,11 @@ same comments style. Rules (all checked by `src/data/validateMatch.ts`):
   `minute: 45` or `90` with `extra: N`. `team` is the side the goal **counts
   for**: for an own goal that is the opponent of the scorer, with `ownGoal: true`
   and `assist: null`.
+- **kind**: `kind: "penalty"` or `kind: "free-kick"` (direct) **only** when a
+  source names it; both have `assist: null`. If only one source says so, list
+  it as uncertain. Leave it out otherwise: a missing kind is shown as open
+  play, which is a safer mistake than showing a set piece that didn't happen.
+  A rebound after a saved penalty is not a penalty.
 - **finalScore**: the score after 90 minutes; must equal the goals listed.
 - **Colors**: the club's/nation's primary and secondary colors as `#rrggbb`.
 - **competitionId**: a key in `src/data/competitions.ts`. If the competition is
