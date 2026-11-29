@@ -494,6 +494,84 @@ button {
   box-shadow: 0 6px 0 rgba(0, 0, 0, 0.45);
 }
 
+/* Sharing on the results screen: a Share button that opens a window with
+   the result card, Send, Save and Close. */
+.share-open {
+  width: 100%;
+  margin: 24px 0 0;
+  text-align: center;
+  justify-items: center;
+}
+
+.share-dialog {
+  width: min(92vw, 460px);
+  max-height: 92vh;
+  padding: 16px;
+  color: var(--text);
+  background: var(--panel);
+  border: 3px solid var(--accent);
+  border-radius: 16px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+}
+
+/* The page behind the window, dimmed. */
+.share-dialog::backdrop {
+  background: rgba(3, 8, 5, 0.75);
+}
+
+/* "Copy link" and "Close", side by side under the buttons. */
+.share-links {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.share-close {
+  display: block;
+  margin: 4px 0 0;
+  padding: 8px 16px;
+  font-size: 0.625rem;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.share-close:hover,
+.share-close:focus-visible {
+  color: var(--text);
+}
+
+/* The 1080 x 1080 card, shown at the width of the window. */
+.share-card {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 3px solid #050a07;
+  border-radius: 12px;
+  box-shadow: 0 6px 0 rgba(0, 0, 0, 0.45);
+}
+
+.share-buttons {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.share-btn {
+  text-align: center;
+  justify-items: center;
+}
+
+.share-message {
+  min-height: 1.6em; /* keeps the page still when the message appears */
+  margin: 8px 0 4px;
+  font-size: 0.625rem;
+  text-align: center;
+  color: var(--accent);
+}
+
 /* "Watch again" on the results screen. */
 .replay-btn {
   width: 100%;
