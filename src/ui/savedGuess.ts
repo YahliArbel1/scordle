@@ -69,6 +69,9 @@ function isGuessFor(data: unknown, match: Match): data is Guess {
   const { home, away } = score as Record<string, unknown>;
   if (!isGoalCount(home) || !isGoalCount(away)) return false;
 
+  const { hintUsed } = data as Record<string, unknown>;
+  if (hintUsed !== undefined && typeof hintUsed !== "boolean") return false;
+
   if (!Array.isArray(goals)) return false;
   const goalsOk = goals.every((g: unknown) => {
     if (typeof g !== "object" || g === null) return false;
@@ -85,6 +88,29 @@ function isGuessFor(data: unknown, match: Match): data is Guess {
   // One goal guess per guessed goal, as the goals screen creates them.
   const count = (side: string) => goals.filter((g: { team: string }) => g.team === side).length;
   return count("home") === home && count("away") === away;
+}
+
+export const hintKey = (day: number) => `scordle:hint:${day}`;
+
+/**
+ * Remembers that the player revealed today's hint, the moment they reveal it
+ * (not only when they submit), so reloading the page can't undo the cost.
+ */
+export function saveHintUsed(storage: StorageLike | null, day: number): void {
+  try {
+    storage?.setItem(hintKey(day), "1");
+  } catch {
+    // Storage blocked: the hint still costs points if they submit now.
+  }
+}
+
+/** True if the player already revealed today's hint. */
+export function loadHintUsed(storage: StorageLike | null, day: number): boolean {
+  try {
+    return storage?.getItem(hintKey(day)) === "1";
+  } catch {
+    return false;
+  }
 }
 
 /**

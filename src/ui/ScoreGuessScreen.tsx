@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { MAX_GOALS_PER_TEAM, type Match, type Score, type Side } from "../engine/types";
 import { changeGoals, describeScore } from "./scoreGuess";
 import { BackButton, colorVars, CompetitionBar, PixelIcon } from "./shared";
@@ -18,9 +19,11 @@ interface ScoreGuessScreenProps {
   onChange: (score: Score) => void;
   onBack: () => void;
   onNext: () => void;
+  /** The hint box (HintBox), if this match has a hint. */
+  hint?: ReactNode;
 }
 
-export function ScoreGuessScreen({ match, score, onChange, onBack, onNext }: ScoreGuessScreenProps) {
+export function ScoreGuessScreen({ match, score, onChange, onBack, onNext, hint }: ScoreGuessScreenProps) {
   const change = (side: Side, delta: number) =>
     onChange({ ...score, [side]: changeGoals(score[side], delta) });
 
@@ -33,6 +36,7 @@ export function ScoreGuessScreen({ match, score, onChange, onBack, onNext }: Sco
     <main className="screen guess-score">
       <BackButton onClick={onBack} />
       <CompetitionBar match={match} />
+      {hint}
 
       <h2 className="screen-title">What was the final score?</h2>
 

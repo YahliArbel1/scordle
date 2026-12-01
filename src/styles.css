@@ -494,6 +494,105 @@ button {
   box-shadow: 0 6px 0 rgba(0, 0, 0, 0.45);
 }
 
+/* The hint (HintBox) on the guess screens, and "Remembered for" on the
+   results screen. Yellow, like a light bulb, so it never looks like a score. */
+.hint-box {
+  display: block;
+  width: 100%;
+  margin: 12px 0 16px;
+  padding: 12px 14px;
+  text-align: left;
+  color: var(--text);
+  /* Opaque (a dark yellow-tinted panel), so the pitch lines behind it never
+     show through the text while scrolling. */
+  background: #1f2410;
+  border: 2px dashed #ffd60a;
+  border-radius: 12px;
+}
+
+button.hint-box {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.625rem;
+  color: #ffd60a;
+  cursor: pointer;
+}
+
+button.hint-box:hover,
+button.hint-box:focus-visible {
+  background: #2c3212;
+}
+
+/* The bulb and its word ("Hint", "Need a hint?"): the bulb as tall as the
+   letters' middle, not sitting low and tiny on the baseline. */
+.hint-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hint-title .pixel-icon {
+  width: 1.8em;
+  height: 1.8em;
+  vertical-align: middle;
+}
+
+.hint-price {
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+.hint-box.open,
+.remembered {
+  border-style: solid;
+}
+
+.hint-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 6px;
+  font-size: 0.625rem;
+  color: #ffd60a;
+}
+
+.hint-text {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+.hint-question {
+  margin: 0 0 10px;
+  font-size: 0.95rem;
+}
+
+.hint-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.hint-btn {
+  justify-items: center;
+  padding: 10px;
+  font-size: 0.625rem;
+}
+
+.remembered {
+  margin: 18px 0 16px;
+  padding: 12px 14px;
+  background: #1f2410;
+  border: 2px solid #ffd60a;
+  border-radius: 12px;
+}
+
+.summary .summary-hint {
+  align-items: center;
+  color: #ffd60a;
+}
+
 /* Sharing on the results screen: a Share button that opens a window with
    the result card, Send, Save and Close. */
 .share-open {

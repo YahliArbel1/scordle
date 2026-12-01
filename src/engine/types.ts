@@ -61,6 +61,13 @@ export interface GoalEvent {
   kind?: GoalKind;
 }
 
+/**
+ * How hard a match is to recognise and guess. Rated per match (by a rubric);
+ * until it is rated, a match counts as "medium".
+ */
+export type Difficulty = "easy" | "medium" | "hard";
+export const DIFFICULTIES: readonly Difficulty[] = ["easy", "medium", "hard"];
+
 export interface Match {
   id: string;
   pool: "daily" | "quick";
@@ -74,6 +81,15 @@ export interface Match {
   awayTeam: Team;
   finalScore: Score;
   events: GoalEvent[];
+  /**
+   * What the match is remembered for, shown when the player asks for a hint
+   * (it costs points, see engine/hint.ts). In our own words, from a source.
+   * May name players and the winner; never the exact score, exact minutes
+   * or how many goals someone scored (validateMatch checks).
+   */
+  hint?: string;
+  /** How hard the match is; missing means "medium" (not rated yet). */
+  difficulty?: Difficulty;
 }
 
 /** Special scorer value for guessing an own goal (SPEC 5.3). */
@@ -94,4 +110,6 @@ export interface Guess {
   matchId: string;
   score: Score;
   goals: GoalGuess[];
+  /** True if the player revealed the hint before submitting (costs points). */
+  hintUsed?: boolean;
 }

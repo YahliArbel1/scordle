@@ -137,10 +137,11 @@ export function MatchAnimation({ match, view, onDone }: MatchAnimationProps) {
     current && (current.team === "home") !== current.ownGoal ? match.homeTeam : match.awayTeam;
   const opponentTeam = scorerTeam === match.homeTeam ? match.awayTeam : match.homeTeam;
   const scorerNumber = current ? scorerTeam.players.find((p) => p.id === current.scorer)?.number ?? 0 : 0;
-  // Your points so far: each goal's points as it happens, and the result's at full time.
+  // Your points so far: each goal's points as it happens; at full time the
+  // result's points, minus the hint if you used one (so it ends on your total).
   const points =
     shownGoals.reduce((sum, g) => sum + cards[g.eventIndex]!.points, 0) +
-    (frame.finished ? view.result.points : 0);
+    (frame.finished ? view.result.points + view.summary.hint : 0);
 
   return (
     <main className="screen animation">

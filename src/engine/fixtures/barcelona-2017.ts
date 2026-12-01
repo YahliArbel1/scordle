@@ -21,6 +21,8 @@ export const barcelona2017: Match = {
   competition: "UEFA Champions League — Round of 16, second leg",
   date: "2017-03-08",
   venue: "Camp Nou, Barcelona",
+  // From the sources above: the match is known as "La Remontada".
+  hint: "'La Remontada'.",
   homeTeam: {
     id: "bar",
     name: "Barcelona",

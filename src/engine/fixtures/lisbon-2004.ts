@@ -21,6 +21,8 @@ export const lisbon2004: Match = {
   competition: "UEFA European Championship — Final",
   date: "2004-07-04",
   venue: "Estádio da Luz, Lisbon",
+  // From the sources above: Greece were huge outsiders.
+  hint: "The surprise package of the tournament.",
   homeTeam: {
     id: "por",
     name: "Portugal",

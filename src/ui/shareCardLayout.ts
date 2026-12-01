@@ -48,6 +48,8 @@ export interface CardInput {
   home: CardTeam;
   away: CardTeam;
   competition: string;
+  /** True if the player used the hint: the card says so, to keep comparisons fair. */
+  hintUsed?: boolean;
 }
 
 const COLORS = {
@@ -59,6 +61,7 @@ const COLORS = {
   muted: "#9fbcad",
   skin: "#d9a066",
   scanline: "rgba(0, 0, 0, 0.18)",
+  hint: "#ffd60a",
 };
 
 /** The frame around the card and its inner edge. */
@@ -168,7 +171,16 @@ export function shareCardOps(input: CardInput): CardOp[] {
   // Your score, big and glowing.
   text({ text: "YOUR SCORE", x: mid, y: 660, font: "pixel", size: 28, color: COLORS.white, align: "center" });
   text({ text: String(total), x: mid, y: 860, font: "display", size: 210, color: COLORS.accent, align: "center", glow: COLORS.accent });
-  text({ text: total === 1 ? "PT" : "PTS", x: mid, y: 912, font: "pixel", size: 32, color: COLORS.white, align: "center" });
+  text({ text: Math.abs(total) === 1 ? "PT" : "PTS", x: mid, y: 912, font: "pixel", size: 32, color: COLORS.white, align: "center" });
+
+  // A used hint is on the card, so friends compare fairly: a solid yellow tag
+  // (a bulb and "HINT USED") right of the big number, beside the score it changed.
+  if (input.hintUsed) {
+    const tag = { x: 722, y: 744, w: 290, h: 76 };
+    rect(tag.x, tag.y, tag.w, tag.h, COLORS.hint);
+    ops.push(...iconOps("bulb", tag.x + 16, tag.y + 16, 4, COLORS.night));
+    text({ text: "HINT USED", x: tag.x + 72, y: tag.y + 50, font: "pixel", size: 22, color: COLORS.night, align: "left" });
+  }
 
   // How your result guess went: a colored badge with a pixel icon.
   const badge = BADGE[result];

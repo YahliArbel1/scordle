@@ -1,11 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { ICON_SIZE, iconPath, PIXEL_ICONS } from "./pixelIcons";
+import { iconPath, PIXEL_ICONS } from "./pixelIcons";
 
 describe("PIXEL_ICONS", () => {
-  it("are all 7x7 grids of X and .", () => {
+  it("are all square grids of X and . (so the SVG is never stretched)", () => {
     for (const [name, rows] of Object.entries(PIXEL_ICONS)) {
-      expect(rows, name).toHaveLength(ICON_SIZE);
-      for (const row of rows) expect(row, name).toMatch(/^[X.]{7}$/);
+      for (const row of rows) expect(row, name).toMatch(new RegExp(`^[X.]{${rows.length}}$`));
+    }
+  });
+
+  it("keeps the small symbols at 7x7, the size they were drawn for", () => {
+    for (const name of ["play", "back", "dot", "star", "diamond", "cross"] as const) {
+      expect(PIXEL_ICONS[name], name).toHaveLength(7);
     }
   });
 

@@ -1,16 +1,18 @@
 import { useEffect, useMemo, useState } from "react";
 import { matches } from "./data/matches";
 import { getDailyMatch, getDayNumber } from "./engine/daily";
+import { hintCost } from "./engine/hint";
 import type { GoalGuess, Guess, Score } from "./engine/types";
 import { dailyLabel } from "./ui/dailyText";
 import { resizeGoalGuesses } from "./ui/goalGuesses";
 import { GoalsScreen } from "./ui/GoalsScreen";
+import { HintBox } from "./ui/HintBox";
 import { HomePage } from "./ui/HomePage";
 import { MatchAnimation } from "./ui/MatchAnimation";
 import { MatchIntro } from "./ui/MatchIntro";
 import { buildResults, type ResultsView } from "./ui/results";
 import { ResultsScreen } from "./ui/ResultsScreen";
-import { browserStorage, loadGuess, saveGuess } from "./ui/savedGuess";
+import { browserStorage, loadGuess, loadHintUsed, saveGuess, saveHintUsed } from "./ui/savedGuess";
 import { ScoreGuessScreen } from "./ui/ScoreGuessScreen";
 import { homeBoards, matchBoards, type BoardPanel } from "./ui/stadium/adBoards";
 import type { CrowdPalette } from "./ui/stadium/crowd";
@@ -57,8 +59,18 @@ export function App() {
     setGoals((current) => resizeGoalGuesses(current, next));
   };
 
+  // The hint: revealed once, saved straight away so a reload can't undo its cost.
+  const [hintUsed, setHintUsed] = useState(() => loadHintUsed(browserStorage(), day));
+  const revealHint = () => {
+    saveHintUsed(browserStorage(), day);
+    setHintUsed(true);
+  };
+  const hintBox = match.hint ? (
+    <HintBox hint={match.hint} cost={hintCost(match.difficulty)} used={hintUsed} onReveal={revealHint} />
+  ) : undefined;
+
   const submit = () => {
-    const guess: Guess = { matchId: match.id, score, goals };
+    const guess: Guess = { matchId: match.id, score, goals, hintUsed };
     // If the browser blocks saving, the game still works; only a reload forgets the guess.
     saveGuess(browserStorage(), day, guess);
     setResults(buildResults(match, guess));
@@ -114,6 +126,7 @@ export function App() {
         onChange={changeScore}
         onBack={() => setScreen("intro")}
         onNext={() => setScreen("guess-goals")}
+        hint={hintBox}
       />
     );
   } else if (screen === "guess-goals") {
@@ -125,6 +138,7 @@ export function App() {
         onChange={setGoals}
         onBack={() => setScreen("guess-score")}
         onSubmit={submit}
+        hint={hintBox}
       />
     );
   } else {

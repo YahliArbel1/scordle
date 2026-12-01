@@ -82,7 +82,7 @@ describe("buildResults: the SPEC 6.3 example", () => {
 
   it("totals 19 points, split by category", () => {
     expect(view.total).toBe(19);
-    expect(view.summary).toEqual({ result: 2, scorers: 9, assists: 4, minutes: 4 });
+    expect(view.summary).toEqual({ result: 2, scorers: 9, assists: 4, minutes: 4, hint: 0 });
   });
 
   it("gives +2 for the right outcome (draw), not the exact score", () => {

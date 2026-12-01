@@ -193,6 +193,7 @@ function ShareSection({ match, label, view }: { match: Match; label: string; vie
     home: match.homeTeam,
     away: match.awayTeam,
     competition: `${competition} · ${match.date.slice(0, 4)}`.toUpperCase(),
+    hintUsed: view.summary.hint !== 0,
   };
 
   const show = () => {
@@ -318,7 +319,27 @@ export function ResultsScreen({ match, view, day, label, onHome, onReplay }: Res
         <li>
           <span className="pixel">Minutes</span> +{summary.minutes}
         </li>
+        {summary.hint !== 0 && (
+          <li className="summary-hint">
+            <span className="pixel hint-title">
+              <PixelIcon name="bulb" /> Hint
+            </span>{" "}
+            -{-summary.hint}
+          </li>
+        )}
       </ul>
+
+      {/* After guessing, the hint is no longer a hint: it's what the match is remembered for. */}
+      {match.hint && (
+        <aside className="remembered">
+          <p className="hint-label pixel">
+            <span>Remembered for</span>
+            {/* The price only for a player who paid it. */}
+            {summary.hint !== 0 && <span className="hint-price">-{-summary.hint} pts</span>}
+          </p>
+          <p className="hint-text">{match.hint}</p>
+        </aside>
+      )}
 
       <div className="halves">
         {view.teams.map((team) => (

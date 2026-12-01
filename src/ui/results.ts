@@ -96,6 +96,8 @@ export interface PointsSummary {
   scorers: number;
   assists: number;
   minutes: number;
+  /** The hint's cost (negative), or 0 if no hint was used. */
+  hint: number;
 }
 
 export interface ResultsView {
@@ -219,7 +221,13 @@ export function buildResults(match: Match, guess: Guess): ResultsView {
     if (g.eventIndex !== null) matchedTo.set(g.eventIndex, guessIndex);
   });
 
-  const summary: PointsSummary = { result: breakdown.result.points, scorers: 0, assists: 0, minutes: 0 };
+  const summary: PointsSummary = {
+    result: breakdown.result.points,
+    scorers: 0,
+    assists: 0,
+    minutes: 0,
+    hint: breakdown.hint,
+  };
   for (const g of breakdown.goals) {
     summary.scorers += g.points?.scorer ?? 0;
     summary.assists += g.points?.assist ?? 0;

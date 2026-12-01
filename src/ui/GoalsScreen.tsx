@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useId, type ReactNode } from "react";
 import { OWN_GOAL, type GoalGuess, type Match, type Score, type Side } from "../engine/types";
 import {
   assistOptions,
@@ -51,9 +51,11 @@ interface GoalsScreenProps {
   onChange: (goals: GoalGuess[]) => void;
   onBack: () => void;
   onSubmit: () => void;
+  /** The hint box (HintBox), if this match has a hint. */
+  hint?: ReactNode;
 }
 
-export function GoalsScreen({ match, score, goals, onChange, onBack, onSubmit }: GoalsScreenProps) {
+export function GoalsScreen({ match, score, goals, onChange, onBack, onSubmit, hint }: GoalsScreenProps) {
   // Each team gets its own half: home on the left, away on the right
   // (one under the other on narrow screens).
   const halves: { side: Side; team: Match["homeTeam"] }[] = [
@@ -65,6 +67,7 @@ export function GoalsScreen({ match, score, goals, onChange, onBack, onSubmit }:
     <main className="screen goal-details">
       <BackButton onClick={onBack} />
       <CompetitionBar match={match} />
+      {hint}
 
       <h2 className="screen-title">Who scored?</h2>
       <p className="your-guess pixel">

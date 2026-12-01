@@ -19,6 +19,11 @@ export const liverpool2019: Match = {
   competition: "UEFA Champions League — Semi-final, second leg",
   date: "2019-05-07",
   venue: "Anfield, Liverpool",
+  // From the sources above: Liverpool lost the first leg heavily and went through.
+  // "Corner taken quickly": the moment is known by this phrase (Sportskeeda,
+  // "Liverpool's 'Corner taken quickly... ORIGI!' moment"); the quick corner
+  // itself is in CBS Sports, Euronews and UEFA.com's "Classics" article.
+  hint: "'Corner taken quickly!'",
   homeTeam: {
     id: "liv",
     name: "Liverpool",

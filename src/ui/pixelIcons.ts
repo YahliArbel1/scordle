@@ -1,11 +1,10 @@
-// Small pixel-art symbols (▸ ◂ ● ★ ◆ ✗) drawn by us. The pixel font (Press
+// Small pixel-art symbols (▸ ◂ ● ★ ◆ ✗, and a light bulb) drawn by us. The pixel font (Press
 // Start 2P) has no such characters, so the browser used to fill them in from
-// another font, as a tiny dot or a mismatched shape. Each icon is a 7x7 grid:
-// "X" is a filled square, "." is empty. PixelIcon.tsx draws them as SVG.
+// another font, as a tiny dot or a mismatched shape. Each icon is a square
+// grid (7x7, the bulb 11x11 for its detail): "X" is a filled square, "." is
+// empty. PixelIcon (shared.tsx) draws them as SVG.
 
-export type PixelIconName = "play" | "back" | "dot" | "star" | "diamond" | "cross";
-
-export const ICON_SIZE = 7;
+export type PixelIconName = "play" | "back" | "dot" | "star" | "diamond" | "cross" | "bulb";
 
 export const PIXEL_ICONS: Record<PixelIconName, string[]> = {
   play: [
@@ -52,6 +51,22 @@ export const PIXEL_ICONS: Record<PixelIconName, string[]> = {
     ".XXXXX.",
     "..XXX..",
     "...X...",
+  ],
+  // A light bulb: the hint. A round glass with a shine on its upper left, a
+  // gap, then the screw base and its tip: the gap and the base are what make
+  // it read as a bulb (the old 7x7 one looked like a blob).
+  bulb: [
+    "...XXXXX...",
+    "..XXXXXXX..",
+    ".XX..XXXXX.",
+    ".X.XXXXXXX.",
+    ".X.XXXXXXX.",
+    ".XXXXXXXXX.",
+    "..XXXXXXX..",
+    "...XXXXX...",
+    "...........",
+    "...XXXXX...",
+    "....XXX....",
   ],
   cross: [
     "X.....X",
