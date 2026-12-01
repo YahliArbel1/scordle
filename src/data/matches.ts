@@ -2,8 +2,11 @@ import { barcelona1999 } from "../engine/fixtures/barcelona-1999";
 import { barcelona2017 } from "../engine/fixtures/barcelona-2017";
 import { beloHorizonte2014 } from "../engine/fixtures/belo-horizonte-2014";
 import { istanbul2005 } from "../engine/fixtures/istanbul-2005";
+import { kazan2018 } from "../engine/fixtures/kazan-2018";
 import { lisbon2004 } from "../engine/fixtures/lisbon-2004";
 import { liverpool2019 } from "../engine/fixtures/liverpool-2019";
+import { lusail2022Group } from "../engine/fixtures/lusail-2022-group";
+import { lusail2022Sf } from "../engine/fixtures/lusail-2022-sf";
 import { manchester2012 } from "../engine/fixtures/manchester-2012";
 import { mexicoCity1986 } from "../engine/fixtures/mexico-city-1986";
 import type { Match } from "../engine/types";
@@ -25,4 +28,7 @@ export const matches: Match[] = [
   mexicoCity1986,
   lisbon2004,
   manchester2012,
+  lusail2022Group,
+  kazan2018,
+  lusail2022Sf,
 ];
