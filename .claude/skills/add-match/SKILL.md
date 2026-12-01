@@ -109,7 +109,12 @@ what it has (line-ups, minutes), but find a **third source** for the missing
 facts, so every fact is compared across sources. Match reports work well for
 assists and set-ups: **Opta Analyst** (theanalyst.com) retrospectives, **UEFA.com
 news** articles, and **Sky Sports news** articles (older Sky "report" pages
-are gone, 404). BBC Sport can't be fetched by the tool. **Don't use FotMob**
+are gone, 404). **365Scores** (365scores.com) lists assists (the user
+checked one there); not yet tried with the fetch tool, so try it, and if it
+can't be read, ask the user to check it. ESPN's commentary pages show only
+the last ~20 minutes when fetched. BBC Sport can't be fetched by the tool.
+WebFetch to a site not approved in `/permissions` is denied for background
+researchers: tell the user which domains to allow, don't work around it. **Don't use FotMob**
 for fetching: its site says automated access isn't permitted.
 
 Cross-check every fact in all the sources. When they disagree, or only one source has it,
