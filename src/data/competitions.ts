@@ -23,4 +23,9 @@ export const competitions: Record<string, Competition> = {
     name: "FIFA World Cup",
     colors: { primary: "#326295", secondary: "#ffffff" },
   },
+  pl: {
+    id: "pl",
+    name: "Premier League",
+    colors: { primary: "#3d195b", secondary: "#ffffff" },
+  },
 };

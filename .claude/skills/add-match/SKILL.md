@@ -66,8 +66,9 @@ Sources:
   so take full names from Wikipedia.
 
 Other sources that worked:
-- **FotMob** (`https://www.fotmob.com/match/<id>`, find the id by web search):
-  full line-ups, bench, and assists, for recent matches.
+- ~~FotMob~~: had full line-ups and assists, but its site says automated
+  access (robots, crawlers) isn't permitted, so **don't fetch it** (Scordle is
+  a public product: respect sites' terms).
 - **thesoccerworldcups.com** (`/games/<year>_<team1>_<team2>.php`): World Cup
   line-ups with numbers. It lists the whole squad as reserves, so it can't
   tell you the bench.
@@ -102,7 +103,16 @@ bench player is missing, fetch again and ask **only** for the missing
 team's line-up box, quoted from the page text. Never fill gaps from memory
 or from the fetch tool's own summary; it has been wrong before.
 
-Cross-check every fact in both. When they disagree, or only one source has it,
+**A third source for what a source lacks.** When one of the two sources
+doesn't cover a kind of fact (e.g. ESPN lists no assists), still use it for
+what it has (line-ups, minutes), but find a **third source** for the missing
+facts, so every fact is compared across sources. Match reports work well for
+assists and set-ups: **Opta Analyst** (theanalyst.com) retrospectives, **UEFA.com
+news** articles, and **Sky Sports news** articles (older Sky "report" pages
+are gone, 404). BBC Sport can't be fetched by the tool. **Don't use FotMob**
+for fetching: its site says automated access isn't permitted.
+
+Cross-check every fact in all the sources. When they disagree, or only one source has it,
 mark it **uncertain** and note both versions. Assists are often missing for old
 matches: if no source names one, use `null` and list it as uncertain.
 
