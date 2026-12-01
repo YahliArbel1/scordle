@@ -9,6 +9,9 @@ export const istanbul2005: Match = {
   competition: "UEFA Champions League — Final",
   date: "2005-05-25",
   venue: "Atatürk Olympic Stadium, Istanbul",
+  // Wikipedia "2005 UEFA Champions League final": "known as the Miracle of
+  // Istanbul"; Milan led 3–0 at half-time and Liverpool came back.
+  hint: "'The Miracle of Istanbul': a comeback from a big half-time deficit.",
   homeTeam: {
     id: "acm",
     name: "AC Milan",

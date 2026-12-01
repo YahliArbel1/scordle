@@ -22,6 +22,8 @@ export const mexicoCity1986: Match = {
   competition: "FIFA World Cup — Quarter-final",
   date: "1986-06-22",
   venue: "Estadio Azteca, Mexico City",
+  // From the sources above (Wikipedia): the "Hand of God".
+  hint: "Maradona's 'Hand of God'.",
   homeTeam: {
     id: "arg",
     name: "Argentina",

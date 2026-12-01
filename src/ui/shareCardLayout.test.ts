@@ -39,6 +39,16 @@ describe("shareCardOps", () => {
     ]);
   });
 
+  it("says HINT USED (with a bulb) only when the hint was used", () => {
+    expect(texts(shareCardOps(input({ hintUsed: true })))).toContain("HINT USED");
+    expect(texts(shareCardOps(input()))).not.toContain("HINT USED");
+  });
+
+  it("shows a total below zero after a costly hint", () => {
+    expect(texts(shareCardOps(input({ total: -2, hintUsed: true })))).toEqual(expect.arrayContaining(["-2", "PTS"]));
+    expect(texts(shareCardOps(input({ total: -1, hintUsed: true })))).toContain("PT");
+  });
+
   it("names every kind of result, and says PT for one point", () => {
     const words: Record<ResultKind, string> = { exact: "EXACT SCORE", outcome: "RIGHT RESULT", wrong: "WRONG RESULT" };
     for (const [result, word] of Object.entries(words) as [ResultKind, string][]) {
@@ -62,7 +72,7 @@ describe("shareCardOps", () => {
   });
 
   it("keeps everything inside the card", () => {
-    for (const op of shareCardOps(input({ label: "#100 · DEC 31", total: 99 }))) {
+    for (const op of shareCardOps(input({ label: "#100 · DEC 31", total: 99, hintUsed: true }))) {
       if (op.type === "rect") {
         expect(op.x).toBeGreaterThanOrEqual(0);
         expect(op.y).toBeGreaterThanOrEqual(0);

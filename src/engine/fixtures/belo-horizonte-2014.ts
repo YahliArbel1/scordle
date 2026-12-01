@@ -17,6 +17,8 @@ export const beloHorizonte2014: Match = {
   competition: "FIFA World Cup — Semi-final",
   date: "2014-07-08",
   venue: "Estádio Mineirão, Belo Horizonte",
+  // The user's own wording (approved 2026-12-01): no fact, only how surprising it was.
+  hint: "A scoreline nobody imagined possible in a match like this.",
   homeTeam: {
     id: "bra",
     name: "Brazil",

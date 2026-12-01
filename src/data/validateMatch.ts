@@ -1,4 +1,4 @@
-import { GOAL_KINDS, MAX_GOALS_PER_TEAM, type GoalEvent, type Match, type Side } from "../engine/types";
+import { DIFFICULTIES, GOAL_KINDS, MAX_GOALS_PER_TEAM, type GoalEvent, type Match, type Side } from "../engine/types";
 import { competitions as defaultCompetitions, type Competition } from "./competitions";
 
 const HEX_COLOR = /^#[0-9a-f]{6}$/i;
@@ -184,6 +184,11 @@ export function validateMatch(
     }
   });
 
+  problems.push(...hintProblems(match));
+  if (match.difficulty !== undefined && !DIFFICULTIES.includes(match.difficulty)) {
+    problems.push(`difficulty "${match.difficulty}" must be one of ${DIFFICULTIES.join(", ")}`);
+  }
+
   if (!competitions[match.competitionId]) {
     problems.push(`competitionId "${match.competitionId}" is not in the competitions list`);
   }
@@ -197,6 +202,43 @@ export function validateMatch(
     }
   }
 
+  return problems;
+}
+
+/** The longest hint: one short sentence that fits on a phone screen. */
+export const MAX_HINT_LENGTH = 140;
+
+/** Words that count goals ("hat-trick", "a brace", "four goals"): they give away part of the score. */
+const GOAL_COUNT =
+  /\b(hat[- ]?tricks?|braces?|poker|(?:one|two|three|four|five|six|seven|eight|nine|ten|\d+)[- ]goals?)\b/i;
+/** An exact minute: "94'", "45+2", "the 88th minute", "in minute 90". */
+const EXACT_MINUTE = /(\d+\s*['’′]|\d+\s*\+\s*\d+|\b\d+(?:st|nd|rd|th)\s+min|\bminute\s+\d+|\b\d+\s*min(?:ute)?s?\b)/i;
+
+/**
+ * A hint may name players and the winner, but must not give away the exact
+ * score, exact minutes or how many goals someone scored: those are worth
+ * points (SPEC 5.1).
+ */
+function hintProblems(match: Match): string[] {
+  const hint = match.hint;
+  if (hint === undefined) return [];
+  const problems: string[] = [];
+  if (hint.trim() === "") problems.push("hint must not be empty (leave it out instead)");
+  if (hint.length > MAX_HINT_LENGTH) problems.push(`hint is ${hint.length} characters; keep it to ${MAX_HINT_LENGTH}`);
+
+  // The exact score, either way round, written any common way: 3-2, 3–2, 3:2, 3 - 2.
+  const { home, away } = match.finalScore;
+  for (const [a, b] of [
+    [home, away],
+    [away, home],
+  ]) {
+    if (new RegExp(`(^|\\D)${a}\\s*[-–:]\\s*${b}(\\D|$)`).test(hint)) {
+      problems.push(`hint gives away the score (${a}–${b})`);
+      break;
+    }
+  }
+  if (EXACT_MINUTE.test(hint)) problems.push(`hint gives away an exact minute ("${EXACT_MINUTE.exec(hint)![0]}")`);
+  if (GOAL_COUNT.test(hint)) problems.push(`hint counts goals ("${GOAL_COUNT.exec(hint)![0]}")`);
   return problems;
 }
 

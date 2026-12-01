@@ -15,6 +15,8 @@ export const barcelona1999: Match = {
   competition: "UEFA Champions League — Final",
   date: "1999-05-26",
   venue: "Camp Nou, Barcelona",
+  // From the sources above: the final was turned around in stoppage time.
+  hint: "The final turned around in stoppage time.",
   homeTeam: {
     id: "mun",
     name: "Manchester United",

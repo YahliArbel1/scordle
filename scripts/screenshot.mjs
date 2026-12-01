@@ -13,6 +13,7 @@
 //   --until MS   stop taking animation screenshots after this time (default 60000)
 //   --desktop    a 1280x800 window instead of a phone (390x844)
 //   --show       open a visible browser window instead of a hidden one
+//   --hint       reveal the hint on the score screen (costs points)
 //
 // Images go to screenshots/ (not committed). The browser's clock is fake
 // (Playwright's page.clock), so the animation only moves when the script
@@ -31,6 +32,7 @@ const { values } = parseArgs({
     from: { type: "string", default: "0" },
     desktop: { type: "boolean", default: false },
     show: { type: "boolean", default: false },
+    hint: { type: "boolean", default: false },
   },
 });
 
@@ -94,6 +96,21 @@ try {
   await page.getByRole("button", { name: /Daily Game/ }).click();
   await page.getByRole("button", { name: /Start guessing/ }).click();
 
+  // --hint: reveal the hint (two taps: the price, then Reveal), then reload
+  // to check its cost can't be undone.
+  if (values.hint) {
+    await page.getByRole("button", { name: /Need a hint/ }).click();
+    await shot("hint-confirm");
+    await page.getByRole("button", { name: "Reveal" }).click();
+    await shot("hint-open");
+    await page.reload();
+    await page.getByRole("button", { name: /Daily Game/ }).click();
+    await page.getByRole("button", { name: /Start guessing/ }).click();
+    const kept = await page.locator(".hint-box.open").count();
+    console.log(`Hint after a reload: ${kept ? "still revealed" : "LOST"}`);
+    if (!kept) process.exitCode = 1;
+  }
+
   // Guess the real score, except one goal fewer for the away team when it
   // scored, so its last goal is one you "didn't know about"...
   const guessed = {
@@ -146,6 +163,10 @@ try {
       await el.locator(".minute-input").fill(goal.extra ? `${goal.minute}+${goal.extra}` : String(goal.minute));
     }
   }
+
+  // The goals screen part-way down, to check what scrolls under what.
+  await page.evaluate(() => window.scrollTo(0, 250));
+  await shot("guess-goals-scrolled");
 
   // Stop the clock, then submit: from here time moves only in our steps.
   await page.clock.pauseAt(new Date((await page.evaluate(() => Date.now())) + 1000));

@@ -1,7 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { barcelona1999 } from "../engine/fixtures/barcelona-1999";
 import { istanbul2005, istanbul2005Guess } from "../engine/fixtures/istanbul-2005";
-import { loadGuess, saveGuess, storageKey, type StorageLike } from "./savedGuess";
+import {
+  hintKey,
+  loadGuess,
+  loadHintUsed,
+  saveGuess,
+  saveHintUsed,
+  storageKey,
+  type StorageLike,
+} from "./savedGuess";
 
 /** A fake localStorage that keeps values in a Map. */
 function fakeStorage(): StorageLike & { data: Map<string, string> } {
@@ -93,5 +101,34 @@ describe("saveGuess / loadGuess", () => {
   it("does not crash when there is no storage at all", () => {
     expect(saveGuess(null, 0, istanbul2005Guess)).toBe(false);
     expect(loadGuess(null, 0, istanbul2005)).toBeNull();
+  });
+
+  it("keeps whether the hint was used", () => {
+    const storage = fakeStorage();
+    saveGuess(storage, 0, { ...istanbul2005Guess, hintUsed: true });
+    expect(loadGuess(storage, 0, istanbul2005)?.hintUsed).toBe(true);
+  });
+
+  it("ignores a saved guess whose hint flag isn't true or false", () => {
+    const storage = fakeStorage();
+    storage.setItem(storageKey(0), JSON.stringify({ ...istanbul2005Guess, hintUsed: "yes" }));
+    expect(loadGuess(storage, 0, istanbul2005)).toBeNull();
+  });
+});
+
+describe("saveHintUsed / loadHintUsed", () => {
+  it("remembers a revealed hint for that day only, so a reload can't undo it", () => {
+    const storage = fakeStorage();
+    expect(loadHintUsed(storage, 2)).toBe(false);
+    saveHintUsed(storage, 2);
+    expect(loadHintUsed(storage, 2)).toBe(true);
+    expect(loadHintUsed(storage, 3)).toBe(false);
+    expect(hintKey(2)).toBe("scordle:hint:2");
+  });
+
+  it("does not crash when storage is blocked or missing", () => {
+    expect(() => saveHintUsed(brokenStorage, 0)).not.toThrow();
+    expect(loadHintUsed(brokenStorage, 0)).toBe(false);
+    expect(loadHintUsed(null, 0)).toBe(false);
   });
 });

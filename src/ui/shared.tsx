@@ -3,7 +3,7 @@
 import type { CSSProperties } from "react";
 import type { Colors, Match } from "../engine/types";
 import { getCompetitionColors, textColorOn } from "./colors";
-import { ICON_SIZE, iconPath, PIXEL_ICONS, type PixelIconName } from "./pixelIcons";
+import { iconPath, PIXEL_ICONS, type PixelIconName } from "./pixelIcons";
 
 /**
  * A pixel-art symbol (▸ ◂ ● ★ ◆ ✗) in the current text color, sized to the
@@ -13,7 +13,7 @@ export function PixelIcon({ name }: { name: PixelIconName }) {
   return (
     <svg
       className="pixel-icon"
-      viewBox={`0 0 ${ICON_SIZE} ${ICON_SIZE}`}
+      viewBox={`0 0 ${PIXEL_ICONS[name].length} ${PIXEL_ICONS[name].length}`}
       shapeRendering="crispEdges"
       aria-hidden="true"
     >

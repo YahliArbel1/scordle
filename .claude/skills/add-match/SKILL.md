@@ -148,6 +148,38 @@ same comments style. Rules (all checked by `src/data/validateMatch.ts`):
   it as uncertain. Leave it out otherwise: a missing kind is shown as open
   play, which is a safer mistake than showing a set piece that didn't happen.
   A rebound after a saved penalty is not a penalty.
+- **hint**: **short and to the point**, shown when a player pays for a hint.
+  It tells the player **which match this is**, not what happened in it.
+  Not a story: a nickname or a few words is best. Approved examples:
+  - `'La Remontada'.` (Barcelona–PSG 2017)
+  - `Maradona's 'Hand of God'.` (Argentina–England 1986)
+  - `The surprise package of the tournament.` (Portugal–Greece, Euro 2004 final)
+  - `'Corner taken quickly!'` (Liverpool–Barcelona 2019)
+  - `The final turned around in stoppage time.` (Man United–Bayern 1999)
+
+  An iconic moment or phrase that fans know the match by (as a quote) is a
+  good hint, like a nickname.
+  - `A scoreline nobody imagined possible in a match like this.` (Brazil–Germany 2014)
+  - `'The Miracle of Istanbul': a comeback from a big half-time deficit.`
+
+  **Don't name the winner** unless the result itself is the historic event
+  (a famous upset). Don't add a second detail when one is enough. Rules:
+  - **In our own words**, never copied from Wikipedia or any other source
+    (copying text needs attribution under its license).
+  - **Every claim comes from a source** you read ("biggest ever", "first
+    time", a nickname like "La Remontada"); list where it came from in the
+    file comment. A claim only one source makes goes in the report as uncertain.
+  - **May** name players; say who won only when that is the story (above).
+  - **Must not** give away the **exact score**, an **exact minute** ("at 94'",
+    "the 88th minute") or **how many goals** someone scored ("hat-trick",
+    "brace", "two goals"). `validateMatch` rejects those.
+  - **The user approves every hint before it goes in.** Write the match file
+    without `hint`, propose the hint in step 6, and add it only after the
+    user says yes (or rewrites it). Then run the step 5 checks again.
+  - Every match needs a hint. If the first sources don't say what the match
+    is remembered for, keep researching (the match article's lead, the
+    competition's own site, a major newspaper's report) and tell the user
+    what you found.
 - **finalScore**: the score after 90 minutes; must equal the goals listed.
 - **Colors**: the club's/nation's primary and secondary colors as `#rrggbb`.
 - **competitionId**: a key in `src/data/competitions.ts`. If the competition is
@@ -172,6 +204,8 @@ change a test or `validateMatch` to make your data pass.
 Show the user, briefly:
 1. The match summary: teams, score, date, venue.
 2. The goals table: minute, scorer, assist, and where each fact came from.
+   Then the **proposed hint** (not yet in the file), the source of each
+   claim in it, and ask the user to approve or rewrite it.
 3. **Uncertain facts**: every disagreement or single-source fact, with both
    versions. If there are none, say so explicitly.
 4. The files changed.

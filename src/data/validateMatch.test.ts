@@ -320,6 +320,50 @@ describe("validateMatch", () => {
   });
 });
 
+describe("hint and difficulty", () => {
+  // Istanbul ended 3-3.
+  const withHint = (hint: string) => broken((m) => (m.hint = hint));
+
+  it("accepts a hint that names players and the winner", () => {
+    expect(validateMatch(withHint("The Miracle of Istanbul: Gerrard leads Liverpool's comeback against Milan."))).toEqual([]);
+  });
+
+  it("rejects a hint that gives away the exact score, written any common way", () => {
+    for (const hint of ["It ended 3-3.", "A 3–3 final", "3:3 after 90 minutes", "level at 3 - 3"]) {
+      expect(validateMatch(withHint(hint)).join(" "), hint).toContain("gives away the score");
+    }
+  });
+
+  it("allows other numbers, like years", () => {
+    expect(validateMatch(withHint("The 2005 final in Istanbul."))).toEqual([]);
+  });
+
+  it("rejects a hint that gives away an exact minute", () => {
+    for (const hint of ["A goal at 94'", "Scored in 90+3", "a winner in the 88th minute", "in minute 54", "after 6 minutes"]) {
+      expect(validateMatch(withHint(hint)).join(" "), hint).toContain("exact minute");
+    }
+  });
+
+  it("rejects a hint that counts goals", () => {
+    for (const hint of ["Crespo's brace", "A hat-trick for him", "Hat trick hero", "four goals in a row", "a two-goal lead"]) {
+      expect(validateMatch(withHint(hint)).join(" "), hint).toContain("counts goals");
+    }
+  });
+
+  it("rejects an empty or overlong hint", () => {
+    expect(validateMatch(withHint("  ")).join(" ")).toContain("must not be empty");
+    expect(validateMatch(withHint("x".repeat(141))).join(" ")).toContain("keep it to 140");
+  });
+
+  it("accepts the three difficulties, and rejects anything else", () => {
+    for (const difficulty of ["easy", "medium", "hard"] as const) {
+      expect(validateMatch(broken((m) => (m.difficulty = difficulty)))).toEqual([]);
+    }
+    const odd = broken((m) => ((m as { difficulty?: string }).difficulty = "impossible"));
+    expect(validateMatch(odd).join(" ")).toContain('difficulty "impossible"');
+  });
+});
+
 describe("validateMatchList", () => {
   it("accepts a list with unique ids", () => {
     expect(validateMatchList([istanbul2005])).toEqual([]);
