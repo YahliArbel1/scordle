@@ -14,3 +14,21 @@ describe("game data", () => {
     expect(validateMatch(match)).toEqual([]);
   });
 });
+
+describe("daily order", () => {
+  // Days players have already played: moving one would change what "#3" was
+  // and lose today's saved guesses. Add a day here when reordering later ones.
+  const PLAYED = [
+    "2005-05-25-ucl-final-acm-liv", // #1, 27 Nov 2026
+    "1999-05-26-ucl-final-mun-bay", // #2
+    "2014-07-08-wc-sf-bra-ger", // #3
+    "2017-03-08-ucl-r16-bar-psg", // #4
+    "2019-05-07-ucl-sf-liv-bar", // #5
+    "1986-06-22-wc-qf-arg-eng", // #6, 2 Dec 2026
+  ];
+
+  it("never moves a day that was already played", () => {
+    const daily = matches.filter((m) => m.pool === "daily").map((m) => m.id);
+    expect(daily.slice(0, PLAYED.length)).toEqual(PLAYED);
+  });
+});
