@@ -195,6 +195,13 @@ same comments style. Rules (all checked by `src/data/validateMatch.ts`):
     is remembered for, keep researching (the match article's lead, the
     competition's own site, a major newspaper's report) and tell the user
     what you found.
+- **difficultyRating**: like the hint, **only after the user approves it**.
+  Write the match file without it; in step 6, run the **difficulty-rater**
+  agent (`.claude/agents/difficulty-rater.md`) on the new file and show its
+  proposal (the three scores, reasons, total and level). Add
+  `difficultyRating: { fame, score, scorers }` only after the user says yes
+  (or changes a score), then run the step 5 checks again. Never write a
+  difficulty level by hand: the code computes it.
 - **finalScore**: the score after 90 minutes; must equal the goals listed.
 - **Colors**: the club's/nation's primary and secondary colors as `#rrggbb`.
 - **competitionId**: a key in `src/data/competitions.ts`. If the competition is
@@ -221,6 +228,8 @@ Show the user, briefly:
 2. The goals table: minute, scorer, assist, and where each fact came from.
    Then the **proposed hint** (not yet in the file), the source of each
    claim in it, and ask the user to approve or rewrite it.
+   Then the **proposed difficulty** from the difficulty-rater agent (not yet
+   in the file), and ask the user to approve or change it.
 3. **Uncertain facts**: every disagreement or single-source fact, with both
    versions. If there are none, say so explicitly.
 4. The files changed.

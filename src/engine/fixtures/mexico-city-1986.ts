@@ -24,6 +24,8 @@ export const mexicoCity1986: Match = {
   venue: "Estadio Azteca, Mexico City",
   // From the sources above (Wikipedia): the "Hand of God".
   hint: "Maradona's 'Hand of God'.",
+  // difficulty-rater, approved by the user 2026-12-02 (medium).
+  difficultyRating: { fame: 1, score: 2, scorers: 1 },
   homeTeam: {
     id: "arg",
     name: "Argentina",

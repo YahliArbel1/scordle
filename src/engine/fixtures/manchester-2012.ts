@@ -39,6 +39,8 @@ export const manchester2012: Match = {
   // City folklore", the latter being Sky Sports commentator Martin Tyler's
   // live response to the goal. Approved by the user 2026-12-01.
   hint: "'AGÜEROOOOOO!'",
+  // difficulty-rater, approved by the user 2026-12-02 (hard).
+  difficultyRating: { fame: 2, score: 2, scorers: 2 },
   homeTeam: {
     id: "mci",
     name: "Manchester City",

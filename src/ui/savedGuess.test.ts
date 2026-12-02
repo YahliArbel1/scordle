@@ -103,16 +103,18 @@ describe("saveGuess / loadGuess", () => {
     expect(loadGuess(null, 0, istanbul2005)).toBeNull();
   });
 
-  it("keeps whether the hint was used", () => {
+  it("keeps the price paid for the hint", () => {
     const storage = fakeStorage();
-    saveGuess(storage, 0, { ...istanbul2005Guess, hintUsed: true });
-    expect(loadGuess(storage, 0, istanbul2005)?.hintUsed).toBe(true);
+    saveGuess(storage, 0, { ...istanbul2005Guess, hintCost: 3 });
+    expect(loadGuess(storage, 0, istanbul2005)?.hintCost).toBe(3);
   });
 
-  it("ignores a saved guess whose hint flag isn't true or false", () => {
-    const storage = fakeStorage();
-    storage.setItem(storageKey(0), JSON.stringify({ ...istanbul2005Guess, hintUsed: "yes" }));
-    expect(loadGuess(storage, 0, istanbul2005)).toBeNull();
+  it("ignores a saved guess whose hint price isn't a whole number from 0 to 3", () => {
+    for (const hintCost of ["2", -1, 1.5, 99, true]) {
+      const storage = fakeStorage();
+      storage.setItem(storageKey(0), JSON.stringify({ ...istanbul2005Guess, hintCost }));
+      expect(loadGuess(storage, 0, istanbul2005), String(hintCost)).toBeNull();
+    }
   });
 });
 

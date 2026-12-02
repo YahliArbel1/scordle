@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { matches } from "./data/matches";
 import { getDailyMatch, getDayNumber } from "./engine/daily";
+import { matchDifficulty } from "./engine/difficulty";
 import { hintCost } from "./engine/hint";
 import type { GoalGuess, Guess, Score } from "./engine/types";
 import { dailyLabel } from "./ui/dailyText";
@@ -27,6 +28,8 @@ const loadedAt = new Date();
 const day = getDayNumber(loadedAt);
 const match = getDailyMatch(matches, loadedAt);
 const label = dailyLabel(day);
+// The hint's price for today's match, from its difficulty (engine/difficulty.ts).
+const todaysHintCost = hintCost(matchDifficulty(match, loadedAt));
 
 /** A colorful mixed crowd for the home page. */
 const HOME_CROWD: CrowdPalette = {
@@ -66,11 +69,12 @@ export function App() {
     setHintUsed(true);
   };
   const hintBox = match.hint ? (
-    <HintBox hint={match.hint} cost={hintCost(match.difficulty)} used={hintUsed} onReveal={revealHint} />
+    <HintBox hint={match.hint} cost={todaysHintCost} used={hintUsed} onReveal={revealHint} />
   ) : undefined;
 
   const submit = () => {
-    const guess: Guess = { matchId: match.id, score, goals, hintUsed };
+    // The guess keeps the price the player was shown, so that is what they pay.
+    const guess: Guess = { matchId: match.id, score, goals, ...(hintUsed && { hintCost: todaysHintCost }) };
     // If the browser blocks saving, the game still works; only a reload forgets the guess.
     saveGuess(browserStorage(), day, guess);
     setResults(buildResults(match, guess));

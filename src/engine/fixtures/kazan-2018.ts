@@ -35,6 +35,8 @@ export const kazan2018: Match = {
   // Wikipedia: "Pavard's goal was later voted the best goal of the
   // tournament." Approved by the user.
   hint: "Pavard's stunner, voted goal of the tournament.",
+  // difficulty-rater, approved by the user 2026-12-02 (medium).
+  difficultyRating: { fame: 2, score: 2, scorers: 1 },
   homeTeam: {
     id: "fra",
     name: "France",

@@ -12,6 +12,8 @@ export const istanbul2005: Match = {
   // Wikipedia "2005 UEFA Champions League final": "known as the Miracle of
   // Istanbul"; Milan led 3–0 at half-time and Liverpool came back.
   hint: "'The Miracle of Istanbul': a comeback from a big half-time deficit.",
+  // difficulty-rater, approved by the user 2026-12-02 (medium).
+  difficultyRating: { fame: 1, score: 1, scorers: 2 },
   homeTeam: {
     id: "acm",
     name: "AC Milan",

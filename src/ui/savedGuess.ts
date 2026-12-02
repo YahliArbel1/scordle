@@ -69,8 +69,11 @@ function isGuessFor(data: unknown, match: Match): data is Guess {
   const { home, away } = score as Record<string, unknown>;
   if (!isGoalCount(home) || !isGoalCount(away)) return false;
 
-  const { hintUsed } = data as Record<string, unknown>;
-  if (hintUsed !== undefined && typeof hintUsed !== "boolean") return false;
+  // The hint's price (engine/hint.ts): a small whole number of points.
+  const { hintCost } = data as Record<string, unknown>;
+  if (hintCost !== undefined && !(Number.isInteger(hintCost) && (hintCost as number) >= 0 && (hintCost as number) <= 3)) {
+    return false;
+  }
 
   if (!Array.isArray(goals)) return false;
   const goalsOk = goals.every((g: unknown) => {

@@ -23,6 +23,8 @@ export const barcelona2017: Match = {
   venue: "Camp Nou, Barcelona",
   // From the sources above: the match is known as "La Remontada".
   hint: "'La Remontada'.",
+  // difficulty-rater, approved by the user 2026-12-02 (easy).
+  difficultyRating: { fame: 1, score: 1, scorers: 1 },
   homeTeam: {
     id: "bar",
     name: "Barcelona",

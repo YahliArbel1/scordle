@@ -19,6 +19,8 @@ export const beloHorizonte2014: Match = {
   venue: "Estádio Mineirão, Belo Horizonte",
   // The user's own wording (approved 2026-12-01): no fact, only how surprising it was.
   hint: "A scoreline nobody imagined possible in a match like this.",
+  // difficulty-rater, approved by the user 2026-12-02 (medium).
+  difficultyRating: { fame: 1, score: 1, scorers: 2 },
   homeTeam: {
     id: "bra",
     name: "Brazil",

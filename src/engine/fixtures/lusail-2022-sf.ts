@@ -28,6 +28,8 @@ export const lusail2022Sf: Match = {
   venue: "Lusail Stadium, Lusail",
   // Wikipedia: "Messi twisted past Gvardiol on the byline". Approved by the user.
   hint: "Messi twisting past Gvardiol.",
+  // difficulty-rater, approved by the user 2026-12-02 (medium).
+  difficultyRating: { fame: 2, score: 2, scorers: 1 },
   homeTeam: {
     id: "arg",
     name: "Argentina",

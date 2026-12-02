@@ -32,6 +32,8 @@ export const lusail2022Group: Match = {
   // AP: "one of the biggest World Cup upsets ever"; Wikipedia: "many calling it
   // one of the biggest World Cup upsets of all time". Approved by the user.
   hint: "One of the biggest upsets in World Cup history.",
+  // difficulty-rater, approved by the user 2026-12-02 (easy).
+  difficultyRating: { fame: 1, score: 1, scorers: 3 },
   homeTeam: {
     id: "arg",
     name: "Argentina",

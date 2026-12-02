@@ -17,6 +17,8 @@ export const barcelona1999: Match = {
   venue: "Camp Nou, Barcelona",
   // From the sources above: the final was turned around in stoppage time.
   hint: "The final turned around in stoppage time.",
+  // difficulty-rater, approved by the user 2026-12-02 (medium).
+  difficultyRating: { fame: 1, score: 2, scorers: 2 },
   homeTeam: {
     id: "mun",
     name: "Manchester United",

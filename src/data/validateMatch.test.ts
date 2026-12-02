@@ -355,12 +355,13 @@ describe("hint and difficulty", () => {
     expect(validateMatch(withHint("x".repeat(141))).join(" ")).toContain("keep it to 140");
   });
 
-  it("accepts the three difficulties, and rejects anything else", () => {
-    for (const difficulty of ["easy", "medium", "hard"] as const) {
-      expect(validateMatch(broken((m) => (m.difficulty = difficulty)))).toEqual([]);
-    }
-    const odd = broken((m) => ((m as { difficulty?: string }).difficulty = "impossible"));
-    expect(validateMatch(odd).join(" ")).toContain('difficulty "impossible"');
+  it("accepts a difficulty rating of 1-3 per factor, and rejects anything else", () => {
+    expect(validateMatch(broken((m) => (m.difficultyRating = { fame: 1, score: 2, scorers: 3 })))).toEqual([]);
+    const odd = broken((m) => (m.difficultyRating = { fame: 4, score: 0, scorers: 2 } as never));
+    const problems = validateMatch(odd).join(" ");
+    expect(problems).toContain("difficultyRating.fame is 4");
+    expect(problems).toContain("difficultyRating.score is 0");
+    expect(problems).not.toContain("scorers");
   });
 });
 

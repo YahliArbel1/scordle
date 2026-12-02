@@ -1,6 +1,5 @@
 // Full scoring of a guess against a match (SPEC 5).
 
-import { hintCost } from "./hint";
 import type { Guess, Match } from "./types";
 import { scoreResult, type ResultScore } from "./result";
 import { bestAssignment, scorePair, type PairScore } from "./matching";
@@ -40,7 +39,8 @@ export function scoreGuess(match: Match, guess: Guess): ScoreBreakdown {
   });
 
   const goalPoints = goals.reduce((sum, g) => sum + (g.points?.total ?? 0), 0);
-  // A used hint costs points, even if that takes the total below zero.
-  const hint = guess.hintUsed ? -hintCost(match.difficulty) : 0;
+  // A used hint costs what the player was shown when revealing it, even if
+  // that takes the total below zero.
+  const hint = guess.hintCost ? -guess.hintCost : 0;
   return { result, goals, hint, total: result.points + goalPoints + hint };
 }
