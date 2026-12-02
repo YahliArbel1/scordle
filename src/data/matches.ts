@@ -18,17 +18,22 @@ import type { Match } from "../engine/types";
  * The Daily Game goes through the daily matches in this order, one per day
  * (src/engine/daily.ts). Add new daily matches ONLY AT THE END: inserting one
  * earlier would change which match every later day gets.
+ *
+ * Days already played must never move (matches.test.ts pins them). Days still
+ * to come may be reordered, as long as the change is live before that day.
  */
 export const matches: Match[] = [
+  // Played: #1 27 Nov to #6 2 Dec 2026.
   istanbul2005,
   barcelona1999,
   beloHorizonte2014,
   barcelona2017,
   liverpool2019,
   mexicoCity1986,
-  lisbon2004,
-  manchester2012,
+  // To come (reordered on 2 Dec 2026, the user's choice for #7).
   lusail2022Group,
+  manchester2012,
+  lisbon2004,
   kazan2018,
   lusail2022Sf,
 ];
