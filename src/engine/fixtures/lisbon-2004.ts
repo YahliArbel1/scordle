@@ -23,6 +23,8 @@ export const lisbon2004: Match = {
   venue: "Estádio da Luz, Lisbon",
   // From the sources above: Greece were huge outsiders.
   hint: "The surprise package of the tournament.",
+  // difficulty-rater, approved by the user 2026-12-02 (medium).
+  difficultyRating: { fame: 2, score: 1, scorers: 3 },
   homeTeam: {
     id: "por",
     name: "Portugal",

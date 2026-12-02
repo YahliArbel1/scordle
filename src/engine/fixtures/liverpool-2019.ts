@@ -24,6 +24,8 @@ export const liverpool2019: Match = {
   // "Liverpool's 'Corner taken quickly... ORIGI!' moment"); the quick corner
   // itself is in CBS Sports, Euronews and UEFA.com's "Classics" article.
   hint: "'Corner taken quickly!'",
+  // difficulty-rater, approved by the user 2026-12-02 (easy).
+  difficultyRating: { fame: 1, score: 1, scorers: 2 },
   homeTeam: {
     id: "liv",
     name: "Liverpool",

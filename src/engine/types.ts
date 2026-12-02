@@ -62,11 +62,29 @@ export interface GoalEvent {
 }
 
 /**
- * How hard a match is to recognise and guess. Rated per match (by a rubric);
- * until it is rated, a match counts as "medium".
+ * How hard a match is to recognise and guess. Never written by hand: it is
+ * computed from the match's DifficultyRating and data (engine/difficulty.ts);
+ * an unrated match counts as "medium".
  */
 export type Difficulty = "easy" | "medium" | "hard";
-export const DIFFICULTIES: readonly Difficulty[] = ["easy", "medium", "hard"];
+
+/** A rubric score: 1 = easy to guess, 3 = hard to guess. */
+export type RubricScore = 1 | 2 | 3;
+export const RUBRIC_SCORES: readonly RubricScore[] = [1, 2, 3];
+
+/**
+ * The judgement part of the difficulty rubric, scored by the difficulty-rater
+ * agent and approved by the user (.claude/agents/difficulty-rater.md).
+ * The rest (number of goals, age) is computed from the match itself.
+ */
+export interface DifficultyRating {
+  /** 1 = even casual fans know the match, 3 = mainly fans of these teams. */
+  fame: RubricScore;
+  /** 1 = the exact score itself is famous, 3 = the score isn't memorable. */
+  score: RubricScore;
+  /** 1 = mostly global stars scored, 3 = mostly lesser-known players or own goals. */
+  scorers: RubricScore;
+}
 
 export interface Match {
   id: string;
@@ -88,8 +106,8 @@ export interface Match {
    * or how many goals someone scored (validateMatch checks).
    */
   hint?: string;
-  /** How hard the match is; missing means "medium" (not rated yet). */
-  difficulty?: Difficulty;
+  /** The rubric's judgement scores; missing means not rated yet ("medium"). */
+  difficultyRating?: DifficultyRating;
 }
 
 /** Special scorer value for guessing an own goal (SPEC 5.3). */
@@ -110,6 +128,9 @@ export interface Guess {
   matchId: string;
   score: Score;
   goals: GoalGuess[];
-  /** True if the player revealed the hint before submitting (costs points). */
-  hintUsed?: boolean;
+  /**
+   * Points the player paid for revealing the hint, as shown to them at the
+   * time (engine/hint.ts); missing means no hint was used.
+   */
+  hintCost?: number;
 }

@@ -1,4 +1,4 @@
-import { DIFFICULTIES, GOAL_KINDS, MAX_GOALS_PER_TEAM, type GoalEvent, type Match, type Side } from "../engine/types";
+import { GOAL_KINDS, RUBRIC_SCORES, MAX_GOALS_PER_TEAM, type GoalEvent, type Match, type Side } from "../engine/types";
 import { competitions as defaultCompetitions, type Competition } from "./competitions";
 
 const HEX_COLOR = /^#[0-9a-f]{6}$/i;
@@ -185,8 +185,14 @@ export function validateMatch(
   });
 
   problems.push(...hintProblems(match));
-  if (match.difficulty !== undefined && !DIFFICULTIES.includes(match.difficulty)) {
-    problems.push(`difficulty "${match.difficulty}" must be one of ${DIFFICULTIES.join(", ")}`);
+  // The rubric's judgement scores (engine/difficulty.ts): each 1, 2 or 3.
+  if (match.difficultyRating !== undefined) {
+    for (const factor of ["fame", "score", "scorers"] as const) {
+      const value = match.difficultyRating[factor];
+      if (!RUBRIC_SCORES.includes(value)) {
+        problems.push(`difficultyRating.${factor} is ${String(value)}; it must be 1, 2 or 3`);
+      }
+    }
   }
 
   if (!competitions[match.competitionId]) {
