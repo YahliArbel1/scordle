@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { matches } from "./data/matches";
-import { getDailyMatch, getDayNumber } from "./engine/daily";
+import { dailyMatchForDay, dayFromQuery, getDayNumber } from "./engine/daily";
 import { matchDifficulty } from "./engine/difficulty";
 import { hintCost } from "./engine/hint";
 import type { GoalGuess, Guess, Score } from "./engine/types";
@@ -25,8 +25,12 @@ type Screen = "home" | "intro" | "guess-score" | "guess-goals" | "animation" | "
 // Today's Daily Game, chosen once when the page loads (SPEC 2.1). If the page
 // stays open past midnight, a reload picks up the next match.
 const loadedAt = new Date();
-const day = getDayNumber(loadedAt);
-const match = getDailyMatch(matches, loadedAt);
+// On `npm run dev` only, "?day=6" opens that day's game for testing. In the
+// live site's build import.meta.env.DEV is false, so this is removed and
+// players can't jump ahead.
+const devDay = import.meta.env.DEV ? dayFromQuery(window.location.search) : null;
+const day = devDay ?? getDayNumber(loadedAt);
+const match = dailyMatchForDay(matches, day);
 const label = dailyLabel(day);
 // The hint's price for today's match, from its difficulty (engine/difficulty.ts).
 const todaysHintCost = hintCost(matchDifficulty(match, loadedAt));

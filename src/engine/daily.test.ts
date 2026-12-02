@@ -1,5 +1,13 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { DAILY_START, getDailyMatch, getDayNumber, localDate, timeUntilNextDaily } from "./daily";
+import {
+  DAILY_START,
+  dailyMatchForDay,
+  dayFromQuery,
+  getDailyMatch,
+  getDayNumber,
+  localDate,
+  timeUntilNextDaily,
+} from "./daily";
 import { istanbul2005 } from "./fixtures/istanbul-2005";
 import type { Match } from "./types";
 
@@ -124,5 +132,30 @@ describe("timeUntilNextDaily", () => {
   it("is 25 hours on the day the clocks go back", () => {
     inTimeZone("America/New_York");
     expect(timeUntilNextDaily(new Date(2026, 10, 1, 0, 0))).toBe(25 * HOUR);
+  });
+});
+
+describe("dailyMatchForDay", () => {
+  it("goes through the daily pool in order and wraps around", () => {
+    const list = [a, make("q", "quick"), b, c];
+    expect([0, 1, 2, 3, 4].map((day) => dailyMatchForDay(list, day).id)).toEqual(["a", "b", "c", "a", "b"]);
+  });
+
+  it("gives the same match as getDailyMatch for that date", () => {
+    expect(dailyMatchForDay([a, b, c], 2)).toBe(getDailyMatch([a, b, c], new Date(2026, 10, 29, 12), START));
+  });
+});
+
+describe("dayFromQuery (development only)", () => {
+  it("reads the day from ?day=N", () => {
+    expect(dayFromQuery("?day=6")).toBe(6);
+    expect(dayFromQuery("?day=0")).toBe(0);
+    expect(dayFromQuery("?mute=1&day=12")).toBe(12);
+  });
+
+  it("is null when there is no day, or it isn't a whole number", () => {
+    for (const search of ["", "?", "?day=", "?day=-1", "?day=2.5", "?day=abc", "?day=99999999"]) {
+      expect(dayFromQuery(search), search).toBeNull();
+    }
   });
 });
