@@ -25,7 +25,7 @@ type Screen = "home" | "intro" | "guess-score" | "guess-goals" | "animation" | "
 // Today's Daily Game, chosen once when the page loads (SPEC 2.1). If the page
 // stays open past midnight, a reload picks up the next match.
 const loadedAt = new Date();
-// On `npm run dev` only, "?day=6" opens that day's game for testing. In the
+// On `npm run dev` only, "?day=7" opens Daily Game #7 for testing. In the
 // live site's build import.meta.env.DEV is false, so this is removed and
 // players can't jump ahead.
 const devDay = import.meta.env.DEV ? dayFromQuery(window.location.search) : null;

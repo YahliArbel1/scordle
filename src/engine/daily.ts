@@ -61,15 +61,16 @@ export function dailyMatchForDay(matches: Match[], day: number): Match {
 }
 
 /**
- * For development only: the day asked for in the page address, e.g. "?day=6"
- * (0 = the first Daily Game), or null if there is none or it isn't a whole
- * number. App.tsx reads it only on `npm run dev`; the live site ignores it,
- * so players can't jump to future games.
+ * For development only: the day asked for in the page address, numbered as
+ * players see it, so "?day=7" opens Daily Game #7. Returns the day number the
+ * code uses (#7 is day 6, since day 0 is #1), or null if there is none or it
+ * isn't a whole number from 1. App.tsx reads it only on `npm run dev`; the
+ * live site ignores it, so players can't jump to future games.
  */
 export function dayFromQuery(search: string): number | null {
   const value = new URLSearchParams(search).get("day");
-  if (value === null || !/^\d{1,5}$/.test(value)) return null;
-  return Number(value);
+  if (value === null || !/^[1-9]\d{0,4}$/.test(value)) return null;
+  return Number(value) - 1;
 }
 
 /**
