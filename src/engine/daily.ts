@@ -46,13 +46,30 @@ export function getDayNumber(now: Date, start: string = DAILY_START): number {
  * from the first (wrap-around).
  */
 export function getDailyMatch(matches: Match[], now: Date, start: string = DAILY_START): Match {
+  return dailyMatchForDay(matches, getDayNumber(now, start));
+}
+
+/** The match of day `day` (0 = the first Daily Game), with the same wrap-around. */
+export function dailyMatchForDay(matches: Match[], day: number): Match {
   const pool = matches.filter((m) => m.pool === "daily");
-  const match = pool[getDayNumber(now, start) % pool.length];
+  const match = pool[day % pool.length];
   // Only happens when the pool is empty (any index into an empty list).
   if (!match) {
     throw new Error("No daily matches: add at least one match with pool: \"daily\".");
   }
   return match;
+}
+
+/**
+ * For development only: the day asked for in the page address, e.g. "?day=6"
+ * (0 = the first Daily Game), or null if there is none or it isn't a whole
+ * number. App.tsx reads it only on `npm run dev`; the live site ignores it,
+ * so players can't jump to future games.
+ */
+export function dayFromQuery(search: string): number | null {
+  const value = new URLSearchParams(search).get("day");
+  if (value === null || !/^\d{1,5}$/.test(value)) return null;
+  return Number(value);
 }
 
 /**
