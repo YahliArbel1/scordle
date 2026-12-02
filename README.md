@@ -14,9 +14,10 @@ npm run dev     # then open the URL it prints (http://localhost:5173/scordle/)
 npm test        # run the unit tests
 ```
 
-To play another day's Daily Game while developing, add `?day=N` to the address
-(0 = the first game), e.g. http://localhost:5173/scordle/?day=6. It works only
-on `npm run dev`; the live site ignores it.
+To play another day's Daily Game while developing, add `?day=N` to the address,
+numbered as the game shows it (1 = the first game), e.g.
+http://localhost:5173/scordle/?day=7 opens Daily Game #7. It works only on
+`npm run dev`; the live site ignores it.
 
 Every push to `main` is tested, built and published automatically by
 [.github/workflows/deploy.yml](.github/workflows/deploy.yml).

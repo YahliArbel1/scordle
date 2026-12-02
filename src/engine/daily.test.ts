@@ -147,14 +147,14 @@ describe("dailyMatchForDay", () => {
 });
 
 describe("dayFromQuery (development only)", () => {
-  it("reads the day from ?day=N", () => {
-    expect(dayFromQuery("?day=6")).toBe(6);
-    expect(dayFromQuery("?day=0")).toBe(0);
-    expect(dayFromQuery("?mute=1&day=12")).toBe(12);
+  it("reads ?day=N numbered as players see it: ?day=7 is Daily Game #7 (day 6)", () => {
+    expect(dayFromQuery("?day=7")).toBe(6);
+    expect(dayFromQuery("?day=1")).toBe(0);
+    expect(dayFromQuery("?mute=1&day=12")).toBe(11);
   });
 
-  it("is null when there is no day, or it isn't a whole number", () => {
-    for (const search of ["", "?", "?day=", "?day=-1", "?day=2.5", "?day=abc", "?day=99999999"]) {
+  it("is null when there is no day, or it isn't a whole number from 1", () => {
+    for (const search of ["", "?", "?day=", "?day=0", "?day=07", "?day=-1", "?day=2.5", "?day=abc", "?day=99999999"]) {
       expect(dayFromQuery(search), search).toBeNull();
     }
   });
