@@ -67,6 +67,11 @@ describe("matchDifficulty", () => {
       // Approved 5 Dec 2026.
       "2022-12-18-wc-final-arg-fra": "easy",
       "2014-05-24-ucl-final-rma-atm": "medium",
+      "2019-05-08-ucl-sf-aja-tot": "medium",
+      "2006-07-09-wc-final-ita-fra": "easy",
+      "2014-06-13-wc-group-esp-ned": "medium",
+      "2012-05-19-ucl-final-bay-che": "medium",
+      "2024-07-14-euro-final-esp-eng": "easy",
     });
   });
 
