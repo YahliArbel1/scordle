@@ -72,6 +72,11 @@ describe("matchDifficulty", () => {
       "2014-06-13-wc-group-esp-ned": "medium",
       "2012-05-19-ucl-final-bay-che": "medium",
       "2024-07-14-euro-final-esp-eng": "easy",
+      "2010-07-02-wc-qf-uru-gha": "medium",
+      "2020-08-14-ucl-qf-bar-bay": "easy",
+      "2016-07-10-euro-final-por-fra": "easy",
+      "2018-05-26-ucl-final-rma-liv": "medium",
+      "2010-07-11-wc-final-ned-esp": "easy",
     });
   });
 

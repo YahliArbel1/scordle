@@ -5,9 +5,13 @@ import { beloHorizonte2014 } from "../engine/fixtures/belo-horizonte-2014";
 import { berlin2006 } from "../engine/fixtures/berlin-2006";
 import { berlin2024 } from "../engine/fixtures/berlin-2024";
 import { istanbul2005 } from "../engine/fixtures/istanbul-2005";
+import { johannesburg2010Final } from "../engine/fixtures/johannesburg-2010-final";
+import { johannesburg2010Qf } from "../engine/fixtures/johannesburg-2010-qf";
 import { kazan2018 } from "../engine/fixtures/kazan-2018";
+import { kyiv2018 } from "../engine/fixtures/kyiv-2018";
 import { lisbon2004 } from "../engine/fixtures/lisbon-2004";
 import { lisbon2014 } from "../engine/fixtures/lisbon-2014";
+import { lisbon2020 } from "../engine/fixtures/lisbon-2020";
 import { liverpool2019 } from "../engine/fixtures/liverpool-2019";
 import { lusail2022Final } from "../engine/fixtures/lusail-2022-final";
 import { lusail2022Group } from "../engine/fixtures/lusail-2022-group";
@@ -15,6 +19,7 @@ import { lusail2022Sf } from "../engine/fixtures/lusail-2022-sf";
 import { manchester2012 } from "../engine/fixtures/manchester-2012";
 import { mexicoCity1986 } from "../engine/fixtures/mexico-city-1986";
 import { munich2012 } from "../engine/fixtures/munich-2012";
+import { saintDenis2016 } from "../engine/fixtures/saint-denis-2016";
 import { salvador2014 } from "../engine/fixtures/salvador-2014";
 import type { Match } from "../engine/types";
 
@@ -40,7 +45,7 @@ export const matches: Match[] = [
   lusail2022Group,
   manchester2012,
   lisbon2004,
-  // To come: #10 6 Dec to #18 14 Dec 2026. From #14, matches with and
+  // To come: #10 6 Dec to #23 19 Dec 2026. From #14, matches with and
   // without extra time take turns (the user's choice, 5 Dec 2026).
   kazan2018,
   lusail2022Sf,
@@ -51,4 +56,9 @@ export const matches: Match[] = [
   salvador2014,
   munich2012,
   berlin2024,
+  johannesburg2010Qf,
+  lisbon2020,
+  saintDenis2016,
+  kyiv2018,
+  johannesburg2010Final,
 ];
