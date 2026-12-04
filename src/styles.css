@@ -597,7 +597,6 @@ button.hint-box:focus-visible {
    the result card, Send, Save and Close. */
 .share-open {
   width: 100%;
-  margin: 24px 0 0;
   text-align: center;
   justify-items: center;
 }
@@ -672,11 +671,26 @@ button.hint-box:focus-visible {
 }
 
 /* "Watch again" on the results screen. */
+/* Share (main, wider) and Watch again (secondary, smaller) in one row. */
+.results-actions {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 10px;
+  margin: 0 0 18px;
+}
+
 .replay-btn {
   width: 100%;
-  margin: 8px 0 18px;
   text-align: center;
   justify-items: center;
+}
+
+.replay-btn .mode-title {
+  font-size: 1.5rem;
+}
+
+.replay-btn .mode-text {
+  font-size: 0.9rem;
 }
 
 .next-btn {
@@ -1004,11 +1018,16 @@ button.hint-box:focus-visible {
   text-align: center;
 }
 
-/* "Next match in 05:12:33" under the total points. */
+/* "Next match in 05:12:33", near the end of the results page. */
 .next-daily {
-  margin: -8px 0 18px;
+  margin: 28px 0 0;
   color: var(--muted);
   text-align: center;
+}
+
+/* "Back to home", right under the countdown. */
+.results .next-btn {
+  margin-top: 10px;
 }
 
 .next-daily-time {
@@ -1127,6 +1146,65 @@ button.hint-box:focus-visible {
 }
 
 .summary .pixel {
+  color: var(--muted);
+}
+
+/* "/ 9" after the points: what was possible, quieter than what you got. */
+.summary-max {
+  color: var(--muted);
+}
+
+.total-max {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 9vw, 2.8rem);
+  line-height: 1;
+  color: var(--muted);
+}
+
+/* "How scoring works": a closed panel that opens on tap. */
+.scoring-rules {
+  margin: 0 0 18px;
+  padding: 10px 14px;
+  background: rgba(8, 21, 15, 0.9);
+  border: 2px solid var(--panel-edge);
+  border-radius: 12px;
+}
+
+.scoring-rules summary {
+  font-size: 0.7rem;
+  line-height: 1.6;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.scoring-rules summary:focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: 2px;
+}
+
+.scoring-rules table {
+  width: 100%;
+  margin-top: 10px;
+  border-collapse: collapse;
+}
+
+.scoring-rules td {
+  padding: 5px 0;
+  color: var(--text);
+  border-top: 1px solid var(--panel-edge);
+}
+
+.scoring-rules .rule-points {
+  padding-left: 12px;
+  font-weight: 700;
+  text-align: right;
+  white-space: nowrap;
+  color: var(--accent);
+}
+
+.rules-note {
+  margin: 8px 0 2px;
+  font-size: 0.9rem;
   color: var(--muted);
 }
 
@@ -1393,6 +1471,37 @@ button.hint-box:focus-visible {
      (".animation" too, to win over the base rule further down the file.) */
   .animation .anim-goal-slot {
     min-height: 246px;
+  }
+}
+
+/* The score screen on a computer: a little less height everywhere (slimmer
+   rows, Next button and gaps), so on a regular monitor the whole screen fits
+   without scrolling. Phones keep the roomier sizes. */
+@media (min-width: 900px) {
+  .guess-score .screen-title {
+    margin-bottom: 12px;
+  }
+
+  .guess-score .scoreboard {
+    gap: 10px;
+  }
+
+  .guess-score .team-box.compact {
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+
+  .guess-score .score-verdict {
+    margin-top: 12px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+
+  .guess-score .next-btn {
+    gap: 2px;
+    margin-top: 12px;
+    padding-top: 12px;
+    padding-bottom: 14px;
   }
 }
 

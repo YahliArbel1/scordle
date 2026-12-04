@@ -217,6 +217,12 @@ try {
 
   console.log("Results:");
   await shot("results", true);
+  // "How scoring works", opened.
+  const rules = page.locator(".scoring-rules");
+  await rules.locator("summary").click();
+  await page.waitForTimeout(300);
+  await rules.screenshot({ path: `${OUT}/scoring-rules.png` });
+  console.log(`  ${OUT}/scoring-rules.png`);
   // Close-ups of one card header per kind of goal, to check small text.
   for (const kind of ["full-house", "pair", "outcome-wrong", "outcome-missed"]) {
     const header = page.locator(`.result-card.${kind} .result-card-header`).first();

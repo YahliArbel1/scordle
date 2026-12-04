@@ -1,7 +1,9 @@
 import { describe, it, expect } from "vitest";
-import { scoreGuess } from "./scoring";
+import { maxPoints, scoreGuess } from "./scoring";
 import { OWN_GOAL, type Guess, type Match } from "./types";
+import { barcelona2017 } from "./fixtures/barcelona-2017";
 import { istanbul2005, istanbul2005Guess } from "./fixtures/istanbul-2005";
+import { mexicoCity1986 } from "./fixtures/mexico-city-1986";
 
 function guessFor(match: Match, overrides: Partial<Guess>): Guess {
   return { matchId: match.id, score: { home: 0, away: 0 }, goals: [], ...overrides };
@@ -120,5 +122,34 @@ describe("scoreGuess: input checks", () => {
   it("throws if the guess is for a different match", () => {
     const g = guessFor(istanbul2005, { matchId: "some-other-match" });
     expect(() => scoreGuess(istanbul2005, g)).toThrow(/some-other-match/);
+  });
+});
+
+describe("maxPoints", () => {
+  it("adds the exact score, and each goal's scorer, assist and minute", () => {
+    // Argentina 2-1 England 1986: 3 goals, only Lineker's had an assist.
+    expect(maxPoints(mexicoCity1986)).toEqual({ result: 5, scorers: 9, assists: 2, minutes: 6, total: 22 });
+    // Istanbul: 6 goals, all but Alonso's with an assist.
+    expect(maxPoints(istanbul2005).total).toBe(5 + 18 + 10 + 12);
+  });
+
+  it("gives no assist points for an own goal", () => {
+    // Barcelona 6-1 PSG: 7 goals (one an own goal), one assist.
+    expect(maxPoints(barcelona2017)).toEqual({ result: 5, scorers: 21, assists: 2, minutes: 14, total: 42 });
+  });
+
+  it("is exactly what a perfect guess scores", () => {
+    for (const match of [mexicoCity1986, istanbul2005, barcelona2017]) {
+      const perfect = guessFor(match, {
+        score: match.finalScore,
+        goals: match.events.map((e) => ({
+          team: e.team,
+          scorer: e.ownGoal ? OWN_GOAL : e.scorer,
+          assist: e.assist,
+          minute: e.extra ? `${e.minute}+${e.extra}` : String(e.minute),
+        })),
+      });
+      expect(scoreGuess(match, perfect).total, match.id).toBe(maxPoints(match).total);
+    }
   });
 });
