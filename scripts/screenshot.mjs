@@ -5,6 +5,7 @@
 //   npm run screenshots                      today's match, phone size
 //   npm run screenshots -- --day 3           Daily Game #4 (Barcelona-PSG)
 //   npm run screenshots -- --every 500 --desktop
+//   npm run screenshots -- --size 1366x650   a short laptop window
 //
 // Options:
 //   --day N      which Daily Game to play (0 = the first, see src/engine/daily.ts)
@@ -12,6 +13,7 @@
 //   --from MS    start taking animation screenshots at this time (default 0)
 //   --until MS   stop taking animation screenshots after this time (default 60000)
 //   --desktop    a 1280x800 window instead of a phone (390x844)
+//   --size WxH   any window size, e.g. 1366x650 (wins over --desktop)
 //   --show       open a visible browser window instead of a hidden one
 //   --hint       reveal the hint on the score screen (costs points)
 //
@@ -31,6 +33,7 @@ const { values } = parseArgs({
     until: { type: "string", default: "60000" },
     from: { type: "string", default: "0" },
     desktop: { type: "boolean", default: false },
+    size: { type: "string" },
     show: { type: "boolean", default: false },
     hint: { type: "boolean", default: false },
   },
@@ -55,9 +58,16 @@ await server.listen();
 const url = server.resolvedUrls?.local[0];
 
 const browser = await chromium.launch({ headless: !values.show });
-const page = await browser.newPage({
-  viewport: values.desktop ? { width: 1280, height: 800 } : { width: 390, height: 844 },
-});
+// --size "1366x650" -> { width: 1366, height: 650 }.
+const sized = /^(\d+)x(\d+)$/.exec(values.size ?? "");
+if (values.size !== undefined && !sized) throw new Error(`--size must look like 1366x650, not "${values.size}"`);
+const viewport = sized
+  ? { width: Number(sized[1]), height: Number(sized[2]) }
+  : values.desktop
+    ? { width: 1280, height: 800 }
+    : { width: 390, height: 844 };
+console.log(`Window: ${viewport.width}x${viewport.height}`);
+const page = await browser.newPage({ viewport });
 const shot = async (name, fullPage = false) => {
   // CSS animations (fade-in, pop) run on real time, not the fake clock:
   // let them finish so the picture shows the settled frame.
@@ -173,6 +183,7 @@ try {
   await page.getByRole("button", { name: /Submit guess/ }).click();
 
   console.log("Animation:");
+  let misfits = 0;
   // --from: jump ahead without screenshots first.
   const from = Number(values.from);
   if (from > 0) await page.clock.runFor(from);
@@ -180,10 +191,28 @@ try {
     if (ms > from) await page.clock.runFor(every);
     if (await page.locator(".screen.results").count()) break;
     await shot(`anim-${String(ms).padStart(5, "0")}ms`);
+    // Is everything readable without scrolling: the clock row below the
+    // stand (which stays fixed at the top), and the buttons inside the window?
+    const fit = await page.evaluate(() => {
+      const box = (sel) => document.querySelector(sel)?.getBoundingClientRect();
+      const status = box(".anim-status");
+      const controls = box(".anim-controls");
+      const stand = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--stand-height"));
+      return {
+        scrolled: Math.round(window.scrollY),
+        score: status && status.top >= stand,
+        buttons: controls && controls.bottom <= window.innerHeight,
+        missing: controls ? Math.max(0, Math.round(controls.bottom - window.innerHeight)) : null,
+      };
+    });
+    const verdict = fit.score && fit.buttons ? "fits" : `DOESN'T FIT (clock row below the stand: ${fit.score}, buttons ${fit.missing}px below the window)`;
+    console.log(`    ${verdict}, page scrolled ${fit.scrolled}px`);
+    if (verdict !== "fits") misfits++;
   }
   // Stopped early (--until): play the rest so the results screen opens.
   if (!(await page.locator(".screen.results").count())) await page.clock.runFor(60_000);
 
+  console.log(misfits ? `Animation: ${misfits} frame(s) didn't fit the window.` : "Animation: every frame fits the window.");
   console.log(`Sounds started during the animation: ${await page.evaluate(() => window.__sounds)}`);
 
   console.log("Results:");

@@ -54,10 +54,12 @@ export function App() {
     return saved ? buildResults(match, saved) : null;
   });
 
-  // Every new screen starts at the top. (Braces matter: an effect may only
-  // return a cleanup function, so it must not return scrollTo's result.)
+  // Every new screen starts at the top, except the animation, which scrolls
+  // itself (a laptop window may need it lower; MatchAnimation.tsx). (Braces
+  // matter: an effect may only return a cleanup function, so it must not
+  // return scrollTo's result.)
   useEffect(() => {
-    window.scrollTo(0, 0);
+    if (screen !== "animation") window.scrollTo(0, 0);
   }, [screen]);
 
   // One goal card per guessed goal; changing the score keeps scorers already chosen.
