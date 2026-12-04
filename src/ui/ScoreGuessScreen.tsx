@@ -75,14 +75,17 @@ export function ScoreGuessScreen({ match, score, onChange, onBack, onNext, hint 
         ))}
       </div>
 
-      <p className="score-verdict pixel" aria-live="polite">
-        <PixelIcon name="play" /> {describeScore(score, match.homeTeam.name, match.awayTeam.name)}
-      </p>
+      {/* One under the other; side by side on a laptop, to save height (styles.css). */}
+      <div className="score-actions">
+        <p className="score-verdict pixel" aria-live="polite">
+          <PixelIcon name="play" /> {describeScore(score, match.homeTeam.name, match.awayTeam.name)}
+        </p>
 
-      <button type="button" className="arcade-btn primary next-btn" onClick={onNext}>
-        <span className="mode-title">Next ▸</span>
-        <span className="mode-text">Pick the scorers</span>
-      </button>
+        <button type="button" className="arcade-btn primary next-btn" onClick={onNext}>
+          <span className="mode-title">Next ▸</span>
+          <span className="mode-text">Pick the scorers</span>
+        </button>
+      </div>
     </main>
   );
 }

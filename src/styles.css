@@ -1505,6 +1505,49 @@ button.hint-box:focus-visible {
   }
 }
 
+/* The score screen on a laptop (wide, less than 800 px tall): the outcome
+   line and Next side by side, and smaller gaps, so the whole screen fits.
+   (Below 820 px: the same limit as SHORT_HEIGHT in StadiumBackground.tsx.)
+   The stand is lower there too (standHeight in StadiumBackground.tsx). */
+@media (min-width: 900px) and (max-height: 819px) {
+  .screen.guess-score {
+    padding-top: calc(var(--stand-height) + 12px);
+  }
+
+  .guess-score .back {
+    padding: 4px 0;
+  }
+
+  .guess-score .competition-bar {
+    margin: 8px 0 12px;
+  }
+
+  .guess-score .hint-box {
+    margin: 8px 0 10px;
+  }
+
+  .guess-score .screen-title {
+    font-size: 2.3rem;
+  }
+
+  .guess-score .score-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: stretch;
+    gap: 12px;
+    margin-top: 12px;
+  }
+
+  .guess-score .score-actions .score-verdict,
+  .guess-score .score-actions .next-btn {
+    margin: 0;
+  }
+
+  .guess-score .score-actions .next-btn .mode-title {
+    font-size: 2rem;
+  }
+}
+
 /* A short laptop window (e.g. 1366x650): less empty space between the
    animation's rows, so it fits under the stand without covering it. */
 @media (min-width: 900px) and (max-height: 700px) {

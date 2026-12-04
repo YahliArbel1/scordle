@@ -16,11 +16,19 @@ const BOARD_SPEED = 28; // CSS pixels per second
 const FRAME_MS = 33; // ~30 fps is plenty for this
 const CROWD_SEED = 2005;
 
+/** A window at least this wide and less than SHORT_HEIGHT tall is a laptop: wide but short. */
+const WIDE_WIDTH = 900;
+const SHORT_HEIGHT = 820; // the same limit as the laptop rules in styles.css
+
 /**
- * Height of the whole stand, boards included (CSS pixels), for a window height.
- * The pitch starts right under it, and so does the page content.
+ * Height of the whole stand, boards included (CSS pixels), for a window size.
+ * The pitch starts right under it, and so does the page content. On a laptop
+ * (wide but short) the stand is a little lower, to leave room for the content.
  */
-export function standHeight(windowHeight: number): number {
+export function standHeight(windowHeight: number, windowWidth = 0): number {
+  if (windowWidth >= WIDE_WIDTH && windowHeight < SHORT_HEIGHT) {
+    return Math.round(Math.max(120, windowHeight * 0.2));
+  }
   return Math.round(Math.min(240, Math.max(150, windowHeight * 0.24)));
 }
 
@@ -176,7 +184,7 @@ export function StadiumBackground({ palette, boards }: StadiumBackgroundProps) {
     const setVar = () =>
       document.documentElement.style.setProperty(
         "--stand-height",
-        `${standHeight(window.innerHeight)}px`,
+        `${standHeight(window.innerHeight, window.innerWidth)}px`,
       );
     setVar();
     window.addEventListener("resize", setVar);
@@ -208,7 +216,7 @@ export function StadiumBackground({ palette, boards }: StadiumBackgroundProps) {
 
     const setup = () => {
       cssW = window.innerWidth;
-      stand = standHeight(window.innerHeight);
+      stand = standHeight(window.innerHeight, window.innerWidth);
       crowdCssH = stand - BOARD_HEIGHT;
 
       // Crowd layer: low resolution, scaled up with sharp pixels.
