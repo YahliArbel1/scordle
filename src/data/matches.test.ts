@@ -25,6 +25,9 @@ describe("daily order", () => {
     "2017-03-08-ucl-r16-bar-psg", // #4
     "2019-05-07-ucl-sf-liv-bar", // #5
     "1986-06-22-wc-qf-arg-eng", // #6, 2 Dec 2026
+    "2022-11-22-wc-group-arg-ksa", // #7
+    "2012-05-13-pl-final-day-mci-qpr", // #8
+    "2004-07-04-euro-final-por-gre", // #9, 5 Dec 2026
   ];
 
   it("never moves a day that was already played", () => {

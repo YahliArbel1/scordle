@@ -64,6 +64,9 @@ describe("matchDifficulty", () => {
       "2022-11-22-wc-group-arg-ksa": "easy",
       "2018-06-30-wc-r16-fra-arg": "medium",
       "2022-12-13-wc-sf-arg-cro": "medium",
+      // Approved 5 Dec 2026.
+      "2022-12-18-wc-final-arg-fra": "easy",
+      "2014-05-24-ucl-final-rma-atm": "medium",
     });
   });
 
