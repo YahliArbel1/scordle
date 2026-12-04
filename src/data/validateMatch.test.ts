@@ -10,6 +10,12 @@ function broken(change: (m: Match) => void): Match {
   return copy;
 }
 
+/** Istanbul as if it had ended after 90 minutes: no extra time, no shootout. */
+function in90Minutes(m: Match) {
+  delete m.extraTime;
+  delete m.penalties;
+}
+
 /** Expects exactly one problem, containing `text`. */
 function expectProblem(match: Match, text: string) {
   const problems = validateMatch(match);
@@ -27,6 +33,7 @@ describe("validateMatch", () => {
       // Keep the goal list consistent so only the limit is reported.
       const m = broken((m) => {
         m.finalScore.home = 10;
+        delete m.penalties; // a shootout only follows a draw
         const goal = m.events[0]!;
         m.events = [...Array.from({ length: 10 }, () => ({ ...goal })), ...m.events.slice(3)];
       });
@@ -64,7 +71,7 @@ describe("validateMatch", () => {
 
     it("allows minutes 91-120 only when the match went to extra time", () => {
       expectProblem(
-        broken((m) => (m.events[5]!.minute = 95)),
+        broken((m) => (in90Minutes(m), (m.events[5]!.minute = 95))),
         "minute 95 is in extra time, but the match has no extraTime: true",
       );
       expect(validateMatch(broken((m) => ((m.extraTime = true), (m.events[5]!.minute = 95))))).toEqual([]);
@@ -106,7 +113,7 @@ describe("validateMatch", () => {
   });
 
   describe("extra time and penalties", () => {
-    // Istanbul ended 3-3, so a shootout is possible once extraTime is set.
+    // Istanbul really went to extra time and penalties (2-3); these change that.
     const shootout = (penalties: { home: number; away: number }) =>
       broken((m) => ((m.extraTime = true), (m.penalties = penalties)));
 
@@ -116,7 +123,7 @@ describe("validateMatch", () => {
 
     it("rejects a shootout without extra time", () => {
       expectProblem(
-        broken((m) => (m.penalties = { home: 2, away: 3 })),
+        broken((m) => delete m.extraTime),
         "penalties need extraTime: true",
       );
     });
@@ -135,7 +142,7 @@ describe("validateMatch", () => {
 
     it("rejects extraTime set to anything but true", () => {
       expectProblem(
-        broken((m) => (m.extraTime = false as never)),
+        broken((m) => (in90Minutes(m), (m.extraTime = false as never))),
         "extraTime must be true, or left out",
       );
     });
