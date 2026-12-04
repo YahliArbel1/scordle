@@ -1,4 +1,5 @@
 import { GOAL_KINDS, RUBRIC_SCORES, MAX_GOALS_PER_TEAM, type GoalEvent, type Match, type Side } from "../engine/types";
+import { isPeriodEnd, LAST_MINUTE } from "../engine/minute";
 import { competitions as defaultCompetitions, type Competition } from "./competitions";
 
 const HEX_COLOR = /^#[0-9a-f]{6}$/i;
@@ -135,14 +136,17 @@ export function validateMatch(
   match.events.forEach((goal, i) => {
     const name = describeGoal(goal, i);
 
-    // Minutes: 1-90, stoppage time only after 45 or 90 (SPEC 5.4).
-    if (!Number.isInteger(goal.minute) || goal.minute < 1 || goal.minute > 90) {
-      problems.push(`${name}: minute must be from 1 to 90`);
+    // Minutes: 1-90, or up to 120 in extra time; stoppage time only after
+    // 45, 90, 105 or 120 (SPEC 5.4).
+    if (!Number.isInteger(goal.minute) || goal.minute < 1 || goal.minute > LAST_MINUTE) {
+      problems.push(`${name}: minute must be from 1 to ${LAST_MINUTE}`);
+    } else if (goal.minute > 90 && !match.extraTime) {
+      problems.push(`${name}: minute ${goal.minute} is in extra time, but the match has no extraTime: true`);
     }
     if (!Number.isInteger(goal.extra) || goal.extra < 0) {
       problems.push(`${name}: extra must be a whole number, 0 or more`);
-    } else if (goal.extra > 0 && goal.minute !== 45 && goal.minute !== 90) {
-      problems.push(`${name}: stoppage time is only allowed at minute 45 or 90`);
+    } else if (goal.extra > 0 && !isPeriodEnd(goal.minute)) {
+      problems.push(`${name}: stoppage time is only allowed at minute 45, 90, 105 or 120`);
     }
 
     // Scorer: from the team the goal counts for, or the other team for an own goal (SPEC 5.3).
@@ -184,6 +188,7 @@ export function validateMatch(
     }
   });
 
+  problems.push(...extraTimeProblems(match));
   problems.push(...hintProblems(match));
   // The rubric's judgement scores (engine/difficulty.ts): each 1, 2 or 3.
   if (match.difficultyRating !== undefined) {
@@ -211,19 +216,47 @@ export function validateMatch(
   return problems;
 }
 
+/**
+ * extraTime is `true` or left out. A shootout only follows a draw after
+ * extra time, and someone wins it.
+ */
+function extraTimeProblems(match: Match): string[] {
+  const problems: string[] = [];
+  if (match.extraTime !== undefined && match.extraTime !== true) {
+    problems.push(`extraTime must be true, or left out when there was no extra time`);
+  }
+  const { penalties } = match;
+  if (penalties === undefined) return problems;
+
+  if (!match.extraTime) problems.push("penalties need extraTime: true (a shootout comes after extra time)");
+  if (match.finalScore.home !== match.finalScore.away) {
+    problems.push("penalties are only possible after a draw; finalScore is not level");
+  }
+  for (const side of ["home", "away"] as const) {
+    if (!Number.isInteger(penalties[side]) || penalties[side] < 0) {
+      problems.push(`penalties.${side} is ${penalties[side]}; it must be a whole number, 0 or more`);
+    }
+  }
+  if (penalties.home === penalties.away) problems.push("penalties must have a winner; the shootout is level");
+  return problems;
+}
+
 /** The longest hint: one short sentence that fits on a phone screen. */
 export const MAX_HINT_LENGTH = 140;
 
 /** Words that count goals ("hat-trick", "a brace", "four goals"): they give away part of the score. */
 const GOAL_COUNT =
   /\b(hat[- ]?tricks?|braces?|poker|(?:one|two|three|four|five|six|seven|eight|nine|ten|\d+)[- ]goals?)\b/i;
+/** Extra time or a shootout: it tells the player the match was level after 90 minutes. */
+const EXTRA_TIME = /\b(extra[- ]time|overtime|a\.?e\.?t\b|shoot-?outs?|on penalties|penalty kicks)/i;
 /** An exact minute: "94'", "45+2", "the 88th minute", "in minute 90". */
 const EXACT_MINUTE = /(\d+\s*['’′]|\d+\s*\+\s*\d+|\b\d+(?:st|nd|rd|th)\s+min|\bminute\s+\d+|\b\d+\s*min(?:ute)?s?\b)/i;
 
 /**
  * A hint may name players and the winner, but must not give away the exact
  * score, exact minutes or how many goals someone scored: those are worth
- * points (SPEC 5.1).
+ * points (SPEC 5.1). Nor extra time or a shootout, which tell the player the
+ * match was level after 90 minutes.
  */
 function hintProblems(match: Match): string[] {
   const hint = match.hint;
@@ -244,6 +277,7 @@ function hintProblems(match: Match): string[] {
     }
   }
   if (EXACT_MINUTE.test(hint)) problems.push(`hint gives away an exact minute ("${EXACT_MINUTE.exec(hint)![0]}")`);
+  if (EXTRA_TIME.test(hint)) problems.push(`hint gives away extra time or penalties ("${EXTRA_TIME.exec(hint)![0]}")`);
   if (GOAL_COUNT.test(hint)) problems.push(`hint counts goals ("${GOAL_COUNT.exec(hint)![0]}")`);
   return problems;
 }

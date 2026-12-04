@@ -158,12 +158,14 @@ describe("minuteStatus", () => {
     expect(minuteStatus("  ")).toBe("empty");
   });
 
-  it("accepts 1-90 and stoppage time after 45 or 90", () => {
-    for (const ok of ["1", "43", "90", "45+2", "90+3", " 44 "]) expect(minuteStatus(ok)).toBe("valid");
+  it("accepts 1-120 and stoppage time after 45, 90, 105 or 120, in every match", () => {
+    for (const ok of ["1", "43", "90", "45+2", "90+3", " 44 ", "95", "105+1", "120", "120+2"]) {
+      expect(minuteStatus(ok)).toBe("valid");
+    }
   });
 
   it("rejects everything else (SPEC 5.4)", () => {
-    for (const bad of ["abc", "0", "95", "30+2", "45+", "45+0", "-5", "4 5"]) {
+    for (const bad of ["abc", "0", "121", "30+2", "100+1", "45+", "45+0", "-5", "4 5"]) {
       expect(minuteStatus(bad)).toBe("invalid");
     }
   });

@@ -51,22 +51,38 @@ describe("validateMatch", () => {
   });
 
   describe("goal minutes", () => {
-    it("rejects minutes outside 1-90", () => {
+    it("rejects minutes outside 1-120", () => {
       expectProblem(
         broken((m) => (m.events[0]!.minute = 0)),
-        "minute must be from 1 to 90",
+        "minute must be from 1 to 120",
       );
       expectProblem(
-        broken((m) => (m.events[5]!.minute = 95)),
-        "minute must be from 1 to 90",
+        broken((m) => ((m.extraTime = true), (m.events[5]!.minute = 121))),
+        "minute must be from 1 to 120",
       );
     });
 
-    it("allows stoppage time only at 45 or 90", () => {
+    it("allows minutes 91-120 only when the match went to extra time", () => {
+      expectProblem(
+        broken((m) => (m.events[5]!.minute = 95)),
+        "minute 95 is in extra time, but the match has no extraTime: true",
+      );
+      expect(validateMatch(broken((m) => ((m.extraTime = true), (m.events[5]!.minute = 95))))).toEqual([]);
+      expect(validateMatch(broken((m) => ((m.extraTime = true), (m.events[5]!.minute = 120))))).toEqual([]);
+    });
+
+    it("allows stoppage time only at 45, 90, 105 or 120", () => {
       expect(validateMatch(broken((m) => (m.events[5]!.minute = 90, m.events[5]!.extra = 3)))).toEqual([]);
+      expect(
+        validateMatch(broken((m) => ((m.extraTime = true), (m.events[5]!.minute = 105), (m.events[5]!.extra = 1)))),
+      ).toEqual([]);
       expectProblem(
         broken((m) => (m.events[0]!.extra = 2)),
-        "stoppage time is only allowed at minute 45 or 90",
+        "stoppage time is only allowed at minute 45, 90, 105 or 120",
+      );
+      expectProblem(
+        broken((m) => ((m.extraTime = true), (m.events[5]!.minute = 100), (m.events[5]!.extra = 2))),
+        "stoppage time is only allowed at minute 45, 90, 105 or 120",
       );
     });
 
@@ -86,6 +102,42 @@ describe("validateMatch", () => {
         m.events[2]!.extra = 1;
       });
       expectProblem(m, "events must be in time order");
+    });
+  });
+
+  describe("extra time and penalties", () => {
+    // Istanbul ended 3-3, so a shootout is possible once extraTime is set.
+    const shootout = (penalties: { home: number; away: number }) =>
+      broken((m) => ((m.extraTime = true), (m.penalties = penalties)));
+
+    it("accepts a shootout after a draw in extra time", () => {
+      expect(validateMatch(shootout({ home: 2, away: 3 }))).toEqual([]);
+    });
+
+    it("rejects a shootout without extra time", () => {
+      expectProblem(
+        broken((m) => (m.penalties = { home: 2, away: 3 })),
+        "penalties need extraTime: true",
+      );
+    });
+
+    it("rejects a shootout after a match that wasn't a draw", () => {
+      const m = shootout({ home: 2, away: 3 });
+      m.events.pop();
+      m.finalScore.away = 2;
+      expectProblem(m, "only possible after a draw");
+    });
+
+    it("rejects a level or impossible shootout", () => {
+      expectProblem(shootout({ home: 4, away: 4 }), "must have a winner");
+      expect(validateMatch(shootout({ home: -1, away: 3 })).join(" ")).toContain("penalties.home is -1");
+    });
+
+    it("rejects extraTime set to anything but true", () => {
+      expectProblem(
+        broken((m) => (m.extraTime = false as never)),
+        "extraTime must be true, or left out",
+      );
     });
   });
 
@@ -342,6 +394,14 @@ describe("hint and difficulty", () => {
     for (const hint of ["A goal at 94'", "Scored in 90+3", "a winner in the 88th minute", "in minute 54", "after 6 minutes"]) {
       expect(validateMatch(withHint(hint)).join(" "), hint).toContain("exact minute");
     }
+  });
+
+  it("rejects a hint that gives away extra time or a shootout", () => {
+    for (const hint of ["Settled in extra time", "won it in extra-time", "3-3 a.e.t.", "a famous shootout", "won on penalties"]) {
+      expect(validateMatch(withHint(hint)).join(" "), hint).toContain("extra time or penalties");
+    }
+    // A penalty goal on its own says nothing about extra time.
+    expect(validateMatch(withHint("Messi's penalty"))).toEqual([]);
   });
 
   it("rejects a hint that counts goals", () => {
