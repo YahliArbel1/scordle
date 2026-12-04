@@ -67,6 +67,11 @@ export const istanbul2005: Match = {
     ],
   },
   finalScore: { home: 3, away: 3 },
+  // Wikipedia: "After extra time", "The scores remained the same during extra
+  // time", "Liverpool won 3–2 on penalties". UEFA.com: "Milan 3-3 Liverpool
+  // (2-3 on pens)".
+  extraTime: true,
+  penalties: { home: 2, away: 3 },
   events: [
     { type: "goal", team: "home", minute: 1, extra: 0, scorer: "maldini", assist: "pirlo", ownGoal: false },
     { type: "goal", team: "home", minute: 39, extra: 0, scorer: "crespo", assist: "shevchenko", ownGoal: false },

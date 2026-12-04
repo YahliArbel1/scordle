@@ -27,8 +27,9 @@ Propose **5** candidates, one line each: teams, score, competition, year, and
 why it is memorable. Pick matches that are:
 - famous (finals, historic upsets, legendary comebacks), from varied eras and
   competitions;
-- **decided in 90 minutes**: skip anything that went to extra time or
-  penalties (SPEC 1.1: the game only covers 90 minutes + stoppage time);
+- matches that went to **extra time or penalties are welcome** (SPEC 1.1):
+  the score to guess is the score at the final whistle, extra time included,
+  and a shootout is shown only as information;
 - not already in `src/data/matches.ts`.
 
 Then **stop and ask** which one to add. Continue with step 2 for that match only.
@@ -37,8 +38,9 @@ Then **stop and ask** which one to add. Continue with step 2 for that match only
 
 Before researching in depth:
 1. Read `src/data/matches.ts`. If the match is already there, stop and say so.
-2. Confirm it was **decided in 90 minutes**. If it went to extra time or
-   penalties, stop and explain why (SPEC 1.1). Don't add it.
+2. Find out whether it **went to extra time**, and whether a **penalty
+   shootout** followed. Both are fine (SPEC 1.1), but they change what you
+   research (step 3) and write (step 4).
 
 ## Step 3: research (two sources)
 
@@ -54,7 +56,13 @@ Collect, for both teams:
 - every goal: scorer, minute (stoppage time as `45+2` / `90+3`), assist, own goal,
   and whether it was a **penalty** or a **direct free kick** (only if a source
   says so; anything else, including headers and indirect free kicks, is open
-  play and gets no kind).
+  play and gets no kind). **Extra-time goals count like any other goal**:
+  research them the same way (minutes 91-120, stoppage as `105+1` / `120+2`);
+- if the match went to **extra time**: confirm it in two sources, including
+  whether anyone scored in it (a source saying "the score stayed the same"
+  counts);
+- if there was a **penalty shootout**: its score and winner, in two sources.
+  Shootout kicks are **not goals**: never put them in `events`.
 
 Sources:
 - **Source 1: English Wikipedia's article on the match** (finals and famous
@@ -154,8 +162,9 @@ same comments style. Rules (all checked by `src/data/validateMatch.ts`):
   source states. No background you remember (a suspension, a rule of the
   tournament).
 - **Starters**: exactly 11 per team, no `sub` field. Bench players have `sub: true`.
-- **Goals** (`events`): in time order. `minute` 1–90; stoppage time only as
-  `minute: 45` or `90` with `extra: N`. `team` is the side the goal **counts
+- **Goals** (`events`): in time order, extra-time goals included. `minute`
+  1–90, or 91–120 in extra time; stoppage time only as `minute: 45`, `90`,
+  `105` or `120` with `extra: N`. `team` is the side the goal **counts
   for**: for an own goal that is the opponent of the scorer, with `ownGoal: true`
   and `assist: null`.
 - **kind**: `kind: "penalty"` or `kind: "free-kick"` (direct) **only** when a
@@ -188,6 +197,9 @@ same comments style. Rules (all checked by `src/data/validateMatch.ts`):
   - **Must not** give away the **exact score**, an **exact minute** ("at 94'",
     "the 88th minute") or **how many goals** someone scored ("hat-trick",
     "brace", "two goals"). `validateMatch` rejects those.
+  - **Must not** give away **extra time or a shootout** ("extra time",
+    "a.e.t.", "shootout", "on penalties"): it tells the player the match was
+    level after 90 minutes. `validateMatch` rejects those too.
   - **The user approves every hint before it goes in.** Write the match file
     without `hint`, propose the hint in step 6, and add it only after the
     user says yes (or rewrites it). Then run the step 5 checks again.
@@ -202,7 +214,13 @@ same comments style. Rules (all checked by `src/data/validateMatch.ts`):
   `difficultyRating: { fame, score, scorers }` only after the user says yes
   (or changes a score), then run the step 5 checks again. Never write a
   difficulty level by hand: the code computes it.
-- **finalScore**: the score after 90 minutes; must equal the goals listed.
+- **finalScore**: the score at the final whistle, **after extra time** if
+  there was any, **never** counting a shootout; must equal the goals listed.
+- **extraTime**: `extraTime: true` only if the match went to extra time;
+  otherwise leave it out (not `false`). Needed for any minute over 90.
+- **penalties**: `penalties: { home: N, away: M }` only after a shootout, with
+  the shootout score; needs `extraTime: true`, a level `finalScore` and a
+  winner. Comment the two sources above it, like `src/engine/fixtures/istanbul-2005.ts`.
 - **Colors**: the club's/nation's primary and secondary colors as `#rrggbb`.
 - **competitionId**: a key in `src/data/competitions.ts`. If the competition is
   new, add it there (id, name, colors).
@@ -224,7 +242,8 @@ change a test or `validateMatch` to make your data pass.
 ## Step 6: report and ask
 
 Show the user, briefly:
-1. The match summary: teams, score, date, venue.
+1. The match summary: teams, score, date, venue, and whether it went to
+   extra time (and the shootout score, with its two sources).
 2. The goals table: minute, scorer, assist, and where each fact came from.
    Then the **proposed hint** (not yet in the file), the source of each
    claim in it, and ask the user to approve or rewrite it.
