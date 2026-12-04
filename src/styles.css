@@ -1025,6 +1025,16 @@ button.hint-box:focus-visible {
   border-radius: 4px;
 }
 
+/* Under the score: "Extra time" during the animation, then
+   "Liverpool win 3–2 on penalties" (information only). */
+.shootout-note {
+  margin: 8px 0 0;
+  font-size: 0.65rem;
+  line-height: 1.5;
+  text-align: center;
+  color: var(--accent);
+}
+
 /* Broadcast-style final score: home | score | away */
 .final-board {
   display: grid;
@@ -1393,7 +1403,13 @@ button.hint-box:focus-visible {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
   margin: 14px 0 10px;
+}
+
+/* One line each: "Extra time" must not squeeze the points onto two lines. */
+.anim-status > * {
+  white-space: nowrap;
 }
 
 .anim-status .full-time {

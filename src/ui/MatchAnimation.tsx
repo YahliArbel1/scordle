@@ -4,7 +4,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Match } from "../engine/types";
-import { cardsByEvent, minuteLabel, playerName, type FieldResult, type ResultsView } from "./results";
+import { cardsByEvent, minuteLabel, playerName, shootoutText, type FieldResult, type ResultsView } from "./results";
 import { browserStorage } from "./savedGuess";
 import { colorVars, CompetitionBar, PixelIcon } from "./shared";
 import { GoalScene } from "./GoalScene";
@@ -126,6 +126,7 @@ export function MatchAnimation({ match, view, onDone }: MatchAnimationProps) {
   }, [frame.finished]);
 
   const shownGoals = timeline.goals.slice(0, frame.shown);
+  const shootout = shootoutText(match);
   const current = frame.current ? match.events[frame.current.eventIndex] : null;
   const currentTeam = current && (current.team === "home" ? match.homeTeam : match.awayTeam);
   const currentCard = frame.current ? cards[frame.current.eventIndex]! : null;
@@ -149,6 +150,7 @@ export function MatchAnimation({ match, view, onDone }: MatchAnimationProps) {
 
       <div className="anim-status">
         {frame.finished ? (
+          // Short, it only shows for a moment; the results then say "After extra time".
           <span className="full-time pixel">Full time</span>
         ) : (
           // A still dot, the same as "● Today" on the home page (no blinking: it tires the eyes).
@@ -187,10 +189,17 @@ export function MatchAnimation({ match, view, onDone }: MatchAnimationProps) {
         </span>
       </div>
 
-      {/* 0' to full time, with a mark for each goal so far in its team's colors. */}
+      {/* Under the score, once the clock passes 90': "Extra time", then the
+          shootout (if any). Only now, after the guess, may the screen say so. */}
+      {frame.period > 2 && <p className="shootout-note pixel">{(frame.finished && shootout) || "Extra time"}</p>}
+
+      {/* 0' to full time, with a mark for each goal so far in its team's colors,
+          and a line where each half (and each half of extra time) begins. */}
       <div className="anim-track" aria-hidden="true">
         <div className="anim-track-fill" style={{ width: `${frame.progress * 100}%` }} />
-        <span className="anim-track-half" style={{ left: `${(45 + timeline.stoppage.first) / timeline.totalUnits * 100}%` }} />
+        {timeline.periodStarts.slice(1).map((start) => (
+          <span key={start} className="anim-track-half" style={{ left: `${(start / timeline.totalUnits) * 100}%` }} />
+        ))}
         {shownGoals.map((g) => (
           <span
             key={g.eventIndex}

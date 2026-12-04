@@ -5,7 +5,7 @@ import { NextDaily } from "./NextDaily";
 import { copyLink, saveCard, sendCard, shareCaption, type ShareOutcome, type ShareTarget } from "./share";
 import { cardToFile, ShareCard } from "./ShareCard";
 import { shareCardFileName, type CardInput } from "./shareCardLayout";
-import type { FieldResult, GoalCard, ResultsView, TeamResults } from "./results";
+import { endLabel, shootoutText, type FieldResult, type GoalCard, type ResultsView, type TeamResults } from "./results";
 import { colorVars, CompetitionBar, LegalNote, PixelIcon } from "./shared";
 
 interface ResultsScreenProps {
@@ -267,13 +267,14 @@ function ShareSection({ match, label, view }: { match: Match; label: string; vie
 
 export function ResultsScreen({ match, view, day, label, onHome, onReplay }: ResultsScreenProps) {
   const { summary } = view;
+  const shootout = shootoutText(match);
 
   return (
     <main className="screen results">
       <p className="daily-label pixel">Scordle {label}</p>
       <CompetitionBar match={match} />
 
-      <p className="full-time pixel">Full time</p>
+      <p className="full-time pixel">{endLabel(match)}</p>
       <div className="final-board">
         <span className="board-team" style={colorVars(match.homeTeam.colors)}>
           {match.homeTeam.name}
@@ -285,6 +286,7 @@ export function ResultsScreen({ match, view, day, label, onHome, onReplay }: Res
           {match.awayTeam.name}
         </span>
       </div>
+      {shootout && <p className="shootout-note pixel">{shootout}</p>}
       {/* The result verdict, right under the score so it can't be missed. */}
       <div className={`verdict ${view.result.kind}`}>
         <span className="verdict-guess pixel">
