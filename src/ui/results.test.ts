@@ -1,7 +1,35 @@
 import { describe, expect, it } from "vitest";
 import { istanbul2005, istanbul2005Guess } from "../engine/fixtures/istanbul-2005";
 import { OWN_GOAL, type Guess, type Match } from "../engine/types";
-import { buildResults, cardsByEvent, endLabel, minuteLabel, pairLeftovers, playerName, shootoutText } from "./results";
+import {
+  buildResults,
+  cardsByEvent,
+  endLabel,
+  minuteLabel,
+  pairLeftovers,
+  playerName,
+  scoringRules,
+  shootoutText,
+} from "./results";
+
+describe("possible points", () => {
+  it("shows the most points the match could give, next to what you got", () => {
+    const view = buildResults(istanbul2005, istanbul2005Guess);
+    expect(view.max).toEqual({ result: 5, scorers: 18, assists: 10, minutes: 12, total: 45 });
+    expect(view.total).toBeLessThanOrEqual(view.max.total);
+  });
+
+  it("explains the scoring with the engine's numbers", () => {
+    expect(scoringRules()).toEqual([
+      { what: "Exact score", points: "+5" },
+      { what: "Right result (win, draw or loss), not exact", points: "+2" },
+      { what: "Each goal's scorer", points: "+3" },
+      { what: "Its assist (when it had one)", points: "+2" },
+      { what: "Its minute, within ±2", points: "+2" },
+      { what: "The hint (cheaper for harder matches)", points: "-1 to -3" },
+    ]);
+  });
+});
 
 describe("endLabel and shootoutText", () => {
   it("says full time, or after extra time", () => {

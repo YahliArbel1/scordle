@@ -5,7 +5,7 @@ import { NextDaily } from "./NextDaily";
 import { copyLink, saveCard, sendCard, shareCaption, type ShareOutcome, type ShareTarget } from "./share";
 import { cardToFile, ShareCard } from "./ShareCard";
 import { shareCardFileName, type CardInput } from "./shareCardLayout";
-import { endLabel, shootoutText, type FieldResult, type GoalCard, type ResultsView, type TeamResults } from "./results";
+import { endLabel, scoringRules, shootoutText, type FieldResult, type GoalCard, type ResultsView, type TeamResults } from "./results";
 import { colorVars, CompetitionBar, LegalNote, PixelIcon } from "./shared";
 
 interface ResultsScreenProps {
@@ -296,8 +296,11 @@ export function ResultsScreen({ match, view, day, label, onHome, onReplay }: Res
         <span className="verdict-points">+{view.result.points}</span>
       </div>
 
+      {/* Your total out of the most this match could give (shown only now: before
+          the guess it would tell how many goals there were). */}
       <div className="total-points">
         <span className="total-number">{view.total}</span>
+        <span className="total-max">/ {view.max.total}</span>
         <span className="total-label pixel">pts</span>
       </div>
 
@@ -309,17 +312,22 @@ export function ResultsScreen({ match, view, day, label, onHome, onReplay }: Res
       <NextDaily day={day} />
 
       <ul className="summary">
+        {/* What you got / what was possible, per category. */}
         <li>
           <span className="pixel">Result</span> +{summary.result}
+          <span className="summary-max">/ {view.max.result}</span>
         </li>
         <li>
           <span className="pixel">Scorers</span> +{summary.scorers}
+          <span className="summary-max">/ {view.max.scorers}</span>
         </li>
         <li>
           <span className="pixel">Assists</span> +{summary.assists}
+          <span className="summary-max">/ {view.max.assists}</span>
         </li>
         <li>
           <span className="pixel">Minutes</span> +{summary.minutes}
+          <span className="summary-max">/ {view.max.minutes}</span>
         </li>
         {summary.hint !== 0 && (
           <li className="summary-hint">
@@ -330,6 +338,22 @@ export function ResultsScreen({ match, view, day, label, onHome, onReplay }: Res
           </li>
         )}
       </ul>
+
+      {/* Closed until tapped: the rules behind the numbers above. */}
+      <details className="scoring-rules">
+        <summary className="pixel">How scoring works</summary>
+        <table>
+          <tbody>
+            {scoringRules().map((rule) => (
+              <tr key={rule.what}>
+                <td>{rule.what}</td>
+                <td className="rule-points">{rule.points}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p className="rules-note">The assist and the minute count only when you got the scorer right.</p>
+      </details>
 
       {/* After guessing, the hint is no longer a hint: it's what the match is remembered for. */}
       {match.hint && (

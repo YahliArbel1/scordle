@@ -1,8 +1,15 @@
 // Full scoring of a guess against a match (SPEC 5).
 
 import type { Guess, Match } from "./types";
-import { scoreResult, type ResultScore } from "./result";
-import { bestAssignment, scorePair, type PairScore } from "./matching";
+import { EXACT_SCORE_POINTS, scoreResult, type ResultScore } from "./result";
+import {
+  ASSIST_POINTS,
+  bestAssignment,
+  MINUTE_BONUS_POINTS,
+  SCORER_POINTS,
+  scorePair,
+  type PairScore,
+} from "./matching";
 
 export interface GoalGuessResult {
   /** Index of the real goal in `match.events` this guess was matched to, or null. */
@@ -43,4 +50,28 @@ export function scoreGuess(match: Match, guess: Guess): ScoreBreakdown {
   // that takes the total below zero.
   const hint = guess.hintCost ? -guess.hintCost : 0;
   return { result, goals, hint, total: result.points + goalPoints + hint };
+}
+
+/** The most points a match can give, per category and in total (no hint used). */
+export interface MaxPoints {
+  result: number;
+  scorers: number;
+  assists: number;
+  minutes: number;
+  total: number;
+}
+
+/**
+ * The best possible guess for a match: the exact score, and every goal's
+ * scorer, assist (only goals that had one; never an own goal) and minute.
+ * Shown after the guess only: before it, it would tell how many goals there were.
+ */
+export function maxPoints(match: Match): MaxPoints {
+  const goals = match.events.length;
+  const assisted = match.events.filter((e) => !e.ownGoal && e.assist !== null).length;
+  const result = EXACT_SCORE_POINTS;
+  const scorers = goals * SCORER_POINTS;
+  const assists = assisted * ASSIST_POINTS;
+  const minutes = goals * MINUTE_BONUS_POINTS;
+  return { result, scorers, assists, minutes, total: result + scorers + assists + minutes };
 }

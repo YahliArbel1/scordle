@@ -3,9 +3,11 @@
 // the guess that was matched to them (field by field), plus the guesses
 // that didn't match any real goal.
 
-import { eventMinute, parseMinute } from "../engine/minute";
-import { outcomeOf, type ResultScore } from "../engine/result";
-import { scoreGuess } from "../engine/scoring";
+import { HINT_COST } from "../engine/hint";
+import { ASSIST_POINTS, MINUTE_BONUS_POINTS, SCORER_POINTS } from "../engine/matching";
+import { eventMinute, MINUTE_TOLERANCE, parseMinute } from "../engine/minute";
+import { CORRECT_OUTCOME_POINTS, EXACT_SCORE_POINTS, outcomeOf, type ResultScore } from "../engine/result";
+import { maxPoints, scoreGuess, type MaxPoints } from "../engine/scoring";
 import {
   OWN_GOAL,
   type Colors,
@@ -107,8 +109,26 @@ export interface ResultsView {
   /** e.g. "Exact score!", "Right outcome · draw", "Wrong result" */
   resultLabel: string;
   summary: PointsSummary;
+  /** The most points this match can give, per category (engine/scoring.ts). */
+  max: MaxPoints;
   teams: [TeamResults, TeamResults];
   total: number;
+}
+
+/**
+ * "How scoring works" on the results screen, built from the engine's own
+ * numbers so it can never fall out of date (SPEC 5.1).
+ */
+export function scoringRules(): { what: string; points: string }[] {
+  const costs = Object.values(HINT_COST);
+  return [
+    { what: "Exact score", points: `+${EXACT_SCORE_POINTS}` },
+    { what: "Right result (win, draw or loss), not exact", points: `+${CORRECT_OUTCOME_POINTS}` },
+    { what: "Each goal's scorer", points: `+${SCORER_POINTS}` },
+    { what: "Its assist (when it had one)", points: `+${ASSIST_POINTS}` },
+    { what: `Its minute, within ±${MINUTE_TOLERANCE}`, points: `+${MINUTE_BONUS_POINTS}` },
+    { what: "The hint (cheaper for harder matches)", points: `-${Math.min(...costs)} to -${Math.max(...costs)}` },
+  ];
 }
 
 /** What the screen says when the match is over: "Full time", or "After extra time". */
@@ -310,6 +330,7 @@ export function buildResults(match: Match, guess: Guess): ResultsView {
     result: breakdown.result,
     resultLabel: resultLabel(breakdown.result, match.finalScore, match),
     summary,
+    max: maxPoints(match),
     teams: [teamResults("home"), teamResults("away")],
     total: breakdown.total,
   };

@@ -1130,6 +1130,65 @@ button.hint-box:focus-visible {
   color: var(--muted);
 }
 
+/* "/ 9" after the points: what was possible, quieter than what you got. */
+.summary-max {
+  color: var(--muted);
+}
+
+.total-max {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 9vw, 2.8rem);
+  line-height: 1;
+  color: var(--muted);
+}
+
+/* "How scoring works": a closed panel that opens on tap. */
+.scoring-rules {
+  margin: 0 0 18px;
+  padding: 10px 14px;
+  background: rgba(8, 21, 15, 0.9);
+  border: 2px solid var(--panel-edge);
+  border-radius: 12px;
+}
+
+.scoring-rules summary {
+  font-size: 0.7rem;
+  line-height: 1.6;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.scoring-rules summary:focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: 2px;
+}
+
+.scoring-rules table {
+  width: 100%;
+  margin-top: 10px;
+  border-collapse: collapse;
+}
+
+.scoring-rules td {
+  padding: 5px 0;
+  color: var(--text);
+  border-top: 1px solid var(--panel-edge);
+}
+
+.scoring-rules .rule-points {
+  padding-left: 12px;
+  font-weight: 700;
+  text-align: right;
+  white-space: nowrap;
+  color: var(--accent);
+}
+
+.rules-note {
+  margin: 8px 0 2px;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
 /* Result verdict banner under the final score: gold / green / red. */
 .verdict {
   display: grid;
