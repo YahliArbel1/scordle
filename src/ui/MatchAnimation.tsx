@@ -55,7 +55,7 @@ export function MatchAnimation({ match, view, onDone }: MatchAnimationProps) {
       animationScrollTop({
         windowWidth: window.innerWidth,
         windowHeight: window.innerHeight,
-        standHeight: standHeight(window.innerHeight),
+        standHeight: standHeight(window.innerHeight, window.innerWidth),
         firstRowTop: status.getBoundingClientRect().top + pageY,
         contentBottom: controls.getBoundingClientRect().bottom + pageY,
       }),

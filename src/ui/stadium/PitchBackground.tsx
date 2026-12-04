@@ -38,7 +38,7 @@ export function PitchBackground() {
       canvas.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      const stand = standHeight(h);
+      const stand = standHeight(h, w);
       const view: PitchView = { width: w, height: h, farY: stand + TOUCHLINE_GAP };
 
       // Unlit grass around the pitch (the run-off area)
