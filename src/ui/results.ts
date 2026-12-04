@@ -111,6 +111,24 @@ export interface ResultsView {
   total: number;
 }
 
+/** What the screen says when the match is over: "Full time", or "After extra time". */
+export function endLabel(match: Pick<Match, "extraTime">): string {
+  return match.extraTime ? "After extra time" : "Full time";
+}
+
+/**
+ * The shootout, as information only (it is never part of the score):
+ * "Liverpool win 3–2 on penalties", or null when there was none.
+ */
+export function shootoutText(match: Pick<Match, "penalties" | "homeTeam" | "awayTeam">): string | null {
+  const { penalties } = match;
+  if (!penalties) return null;
+  const homeWon = penalties.home > penalties.away;
+  const winner = homeWon ? match.homeTeam : match.awayTeam;
+  const [won, lost] = homeWon ? [penalties.home, penalties.away] : [penalties.away, penalties.home];
+  return `${winner.name} win ${won}–${lost} on penalties`;
+}
+
 /** "44'", "45+2'", "90+3'" */
 export function minuteLabel(goal: Pick<GoalEvent, "minute" | "extra">): string {
   return goal.extra > 0 ? `${goal.minute}+${goal.extra}'` : `${goal.minute}'`;

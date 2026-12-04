@@ -12,6 +12,7 @@ const cards = cardsByEvent(istanbul2005, buildResults(istanbul2005, istanbul2005
 
 const frame = (shown: number, finished = false): TimelineFrame => ({
   clock: "0'",
+  period: 1,
   progress: 0,
   score: { home: 0, away: 0 },
   shown,

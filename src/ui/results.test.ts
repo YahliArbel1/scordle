@@ -1,13 +1,28 @@
 import { describe, expect, it } from "vitest";
 import { istanbul2005, istanbul2005Guess } from "../engine/fixtures/istanbul-2005";
 import { OWN_GOAL, type Guess, type Match } from "../engine/types";
-import { buildResults, cardsByEvent, minuteLabel, pairLeftovers, playerName } from "./results";
+import { buildResults, cardsByEvent, endLabel, minuteLabel, pairLeftovers, playerName, shootoutText } from "./results";
+
+describe("endLabel and shootoutText", () => {
+  it("says full time, or after extra time", () => {
+    expect(endLabel(istanbul2005)).toBe("Full time");
+    expect(endLabel({ extraTime: true })).toBe("After extra time");
+  });
+
+  it("names the shootout winner with their kicks first", () => {
+    expect(shootoutText(istanbul2005)).toBeNull();
+    expect(shootoutText({ ...istanbul2005, penalties: { home: 2, away: 3 } })).toBe("Liverpool win 3–2 on penalties");
+    expect(shootoutText({ ...istanbul2005, penalties: { home: 5, away: 4 } })).toBe("AC Milan win 5–4 on penalties");
+  });
+});
 
 describe("minuteLabel", () => {
   it("formats normal minutes and stoppage time", () => {
     expect(minuteLabel({ minute: 44, extra: 0 })).toBe("44'");
     expect(minuteLabel({ minute: 45, extra: 2 })).toBe("45+2'");
     expect(minuteLabel({ minute: 90, extra: 3 })).toBe("90+3'");
+    expect(minuteLabel({ minute: 105, extra: 1 })).toBe("105+1'");
+    expect(minuteLabel({ minute: 118, extra: 0 })).toBe("118'");
   });
 });
 

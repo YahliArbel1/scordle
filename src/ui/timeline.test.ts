@@ -49,10 +49,49 @@ describe("buildTimeline", () => {
 
   it("makes room for first-half stoppage time", () => {
     const t = buildTimeline(withGoals([goal("home", 45, 2), goal("away", 46)]));
-    expect(t.stoppage).toEqual({ first: 2, second: 0 });
+    expect(t.stoppage).toEqual([2, 0]);
     // 45+2 is unit 47; 46' comes after it, at unit 48.
     expect(t.goals.map((g) => g.unit)).toEqual([47, 48]);
     expect(t.totalUnits).toBe(92);
+  });
+});
+
+describe("extra time", () => {
+  // A 2-2 that went to extra time: 90+2', 95', 105+1', 118'.
+  const m = withGoals([goal("home", 90, 2), goal("away", 95), goal("home", 105, 1), goal("away", 118)]);
+  m.extraTime = true;
+  const t = buildTimeline(m);
+
+  it("has four periods, each with its own stoppage time", () => {
+    expect(t.stoppage).toEqual([0, 2, 1, 0]);
+    expect(t.periodStarts).toEqual([0, 45, 92, 108]);
+    expect(t.totalUnits).toBe(123);
+    expect(t.goals.map((g) => g.unit)).toEqual([92, 97, 108, 121]);
+  });
+
+  it("runs the clock at the same speed, so 120 minutes take a third longer", () => {
+    expect(t.runMs).toBe(Math.round((RUN_MS * 120) / 90));
+    expect(buildTimeline(withGoals([])).runMs).toBe(RUN_MS);
+  });
+
+  it("shows extra-time minutes and their stoppage time on the clock", () => {
+    expect(["90+2'", "95'", "105+1'", "118'"]).toEqual(t.goals.map((g) => clockLabel(t, g.unit)));
+    expect(clockLabel(t, 93)).toBe("91'");
+    expect(clockLabel(t, 123)).toBe("120'");
+  });
+
+  it("tells which period the clock is in", () => {
+    expect(timelineAt(t, 0).period).toBe(1);
+    expect(timelineAt(t, t.goals[0]!.atMs).period).toBe(2); // 90+2' is still the second half
+    expect(timelineAt(t, t.goals[1]!.atMs).period).toBe(3);
+    expect(timelineAt(t, t.goals[3]!.atMs).period).toBe(4);
+  });
+
+  it("ends at 120' on the score after extra time", () => {
+    const f = timelineAt(t, t.durationMs);
+    expect(f.clock).toBe("120'");
+    expect(f.score).toEqual({ home: 2, away: 2 });
+    expect(f.finished).toBe(true);
   });
 });
 
