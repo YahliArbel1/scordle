@@ -37,7 +37,7 @@ function MinuteField({ value, onChange }: { value: string | null; onChange: (tex
       />
       {status === "invalid" && (
         <span id={`${id}-error`} className="minute-error">
-          Use 1–90, or 45+X / 90+X
+          Use 1–120, or e.g. 45+2
         </span>
       )}
     </div>

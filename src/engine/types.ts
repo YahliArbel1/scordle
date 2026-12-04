@@ -45,7 +45,8 @@ export type GoalKind = "penalty" | "free-kick";
 export const GOAL_KINDS: readonly GoalKind[] = ["penalty", "free-kick"];
 
 /**
- * A real goal (SPEC 6.1).
+ * A real goal (SPEC 6.1). `minute` is 1-120 (91-120 only in extra time);
+ * `extra` is stoppage time, only after 45, 90, 105 or 120.
  * `team` is the side the goal counts for. For an own goal this is the
  * opponent of the scorer's team (SPEC 5.3).
  */
@@ -97,8 +98,17 @@ export interface Match {
   venue: string;
   homeTeam: Team;
   awayTeam: Team;
+  /** The score at the final whistle: after extra time if there was any, never counting a shootout (SPEC 1.1). */
   finalScore: Score;
+  /** Every goal, extra time included (minutes 91-120); shootout kicks are not goals. */
   events: GoalEvent[];
+  /**
+   * Set when the match went to extra time. Never shown before the guess, so
+   * it doesn't hint at a draw after 90 minutes.
+   */
+  extraTime?: true;
+  /** The penalty shootout, only after a draw in extra time. Shown as information; worth no points. */
+  penalties?: Score;
   /**
    * What the match is remembered for, shown when the player asks for a hint
    * (it costs points, see engine/hint.ts). In our own words, from a source.
