@@ -67,8 +67,18 @@ button {
   z-index: 1;
   max-width: 560px;
   margin: 0 auto;
-  /* Content starts just below the stand and its ad boards. */
+  /* Content starts just below the stand and its ad boards. The space at the
+     bottom keeps the last button clear of a phone's home bar. */
   padding: calc(var(--stand-height) + 22px) 16px 64px;
+}
+
+/* A computer has no home bar: any bottom space would only make a page that
+   just fits scroll down to nothing. (The last line, the small legal note,
+   has its own line height to breathe.) */
+@media (min-width: 900px) {
+  .screen {
+    padding-bottom: 0;
+  }
 }
 
 /* Background layers (ui/stadium), back to front: pitch, crowd, lights + boards.
