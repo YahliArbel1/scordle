@@ -304,13 +304,6 @@ export function ResultsScreen({ match, view, day, label, onHome, onReplay }: Res
         <span className="total-label pixel">pts</span>
       </div>
 
-      <button type="button" className="arcade-btn secondary replay-btn" onClick={onReplay}>
-        <span className="mode-title">Watch again</span>
-        <span className="mode-text">Replay the match from kick-off</span>
-      </button>
-
-      <NextDaily day={day} />
-
       <ul className="summary">
         {/* What you got / what was possible, per category. */}
         <li>
@@ -355,6 +348,17 @@ export function ResultsScreen({ match, view, day, label, onHome, onReplay }: Res
         <p className="rules-note">The assist and the minute count only when you got the scorer right.</p>
       </details>
 
+      {/* The page reads top to bottom: the result, your points and where they
+          came from, what to do now, then the goal-by-goal details. Share is the
+          main action; Watch again sits next to it, smaller. */}
+      <div className="results-actions">
+        <ShareSection match={match} label={label} view={view} />
+        <button type="button" className="arcade-btn secondary replay-btn" onClick={onReplay}>
+          <span className="mode-title">Watch again</span>
+          <span className="mode-text">From kick-off</span>
+        </button>
+      </div>
+
       {/* After guessing, the hint is no longer a hint: it's what the match is remembered for. */}
       {match.hint && (
         <aside className="remembered">
@@ -373,10 +377,8 @@ export function ResultsScreen({ match, view, day, label, onHome, onReplay }: Res
         ))}
       </div>
 
-      {/* After the goal-by-goal breakdown: once you've seen how you did, share it. */}
-      <ShareSection match={match} label={label} view={view} />
-
-      {/* Dark, so Share above it stands out as the main action. */}
+      {/* The end of the page: done for today, and when the next match comes. */}
+      <NextDaily day={day} />
       <button type="button" className="arcade-btn secondary next-btn" onClick={onHome}>
         <span className="mode-title">Back to home</span>
       </button>

@@ -597,7 +597,6 @@ button.hint-box:focus-visible {
    the result card, Send, Save and Close. */
 .share-open {
   width: 100%;
-  margin: 24px 0 0;
   text-align: center;
   justify-items: center;
 }
@@ -672,11 +671,26 @@ button.hint-box:focus-visible {
 }
 
 /* "Watch again" on the results screen. */
+/* Share (main, wider) and Watch again (secondary, smaller) in one row. */
+.results-actions {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 10px;
+  margin: 0 0 18px;
+}
+
 .replay-btn {
   width: 100%;
-  margin: 8px 0 18px;
   text-align: center;
   justify-items: center;
+}
+
+.replay-btn .mode-title {
+  font-size: 1.5rem;
+}
+
+.replay-btn .mode-text {
+  font-size: 0.9rem;
 }
 
 .next-btn {
@@ -1004,11 +1018,16 @@ button.hint-box:focus-visible {
   text-align: center;
 }
 
-/* "Next match in 05:12:33" under the total points. */
+/* "Next match in 05:12:33", near the end of the results page. */
 .next-daily {
-  margin: -8px 0 18px;
+  margin: 28px 0 0;
   color: var(--muted);
   text-align: center;
+}
+
+/* "Back to home", right under the countdown. */
+.results .next-btn {
+  margin-top: 10px;
 }
 
 .next-daily-time {
