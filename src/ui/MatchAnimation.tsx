@@ -2,8 +2,10 @@
 // score updating on every goal, and a card for each goal as it happens.
 // All timing comes from timeline.ts; this file only draws it.
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { Match } from "../engine/types";
+import { animationScrollTop } from "./animationScroll";
+import { standHeight } from "./stadium/StadiumBackground";
 import { cardsByEvent, minuteLabel, playerName, shootoutText, type FieldResult, type ResultsView } from "./results";
 import { browserStorage } from "./savedGuess";
 import { colorVars, CompetitionBar, PixelIcon } from "./shared";
@@ -38,6 +40,27 @@ const MAX_FRAME_MS = 100;
 
 export function MatchAnimation({ match, view, onDone }: MatchAnimationProps) {
   const timeline = useMemo(() => buildTimeline(match), [match]);
+
+  // On a wide but short window (a laptop), scroll once so the whole animation
+  // shows, buttons included; elsewhere start at the top (ui/animationScroll.ts).
+  // A layout effect runs before the browser paints, so the page never jumps.
+  const screenRef = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const status = screenRef.current?.querySelector(".anim-status");
+    const controls = screenRef.current?.querySelector(".anim-controls");
+    if (!status || !controls) return;
+    const pageY = window.scrollY;
+    window.scrollTo(
+      0,
+      animationScrollTop({
+        windowWidth: window.innerWidth,
+        windowHeight: window.innerHeight,
+        standHeight: standHeight(window.innerHeight),
+        firstRowTop: status.getBoundingClientRect().top + pageY,
+        contentBottom: controls.getBoundingClientRect().bottom + pageY,
+      }),
+    );
+  }, []);
   const cards = useMemo(() => cardsByEvent(match, view), [match, view]);
   // Each goal's scene, chosen from the data (penalty, own goal, or open play).
   const scenes = useMemo(() => scenesForMatch(match.id, match.events), [match]);
@@ -145,7 +168,7 @@ export function MatchAnimation({ match, view, onDone }: MatchAnimationProps) {
     (frame.finished ? view.result.points + view.summary.hint : 0);
 
   return (
-    <main className="screen animation">
+    <main className="screen animation" ref={screenRef}>
       <CompetitionBar match={match} />
 
       <div className="anim-status">
