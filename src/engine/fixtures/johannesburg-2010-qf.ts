@@ -96,7 +96,27 @@ export const johannesburg2010Qf: Match = {
   // Shootout: Wikipedia ("penaltyscore=4–2") and ESPN ("Uruguay win 4-2 on
   // penalties").
   extraTime: true,
-  penalties: { home: 4, away: 2 },
+  // Kicks: Wikipedia's match box lists each team's kicks in order; Muslera
+  // saved from Mensah and Adiyiah, and Maxi Pereira "hit his penalty over the
+  // bar" (Wikipedia). Bleacher Report: Abreu "scored the decisive shoot out
+  // winner" and Muslera made two saves. Uruguay kicked first: Ghana took only
+  // four kicks, so Abreu's fifth could only have ended it if Uruguay started.
+  // Uncertain: the order of each team's takers is from Wikipedia only.
+  penalties: {
+    home: 4,
+    away: 2,
+    kicks: [
+      { team: "home", taker: "forlan", result: "scored" },
+      { team: "away", taker: "gyan", result: "scored" },
+      { team: "home", taker: "victorino", result: "scored" },
+      { team: "away", taker: "appiah", result: "scored" },
+      { team: "home", taker: "scotti", result: "scored" },
+      { team: "away", taker: "mensah", result: "saved" },
+      { team: "home", taker: "m-pereira", result: "missed" },
+      { team: "away", taker: "adiyiah", result: "saved" },
+      { team: "home", taker: "abreu", result: "scored" },
+    ],
+  },
   events: [
     // A long-range shot (Wikipedia, ESPN).
     { type: "goal", team: "away", minute: 45, extra: 2, scorer: "muntari", assist: null, ownGoal: false },

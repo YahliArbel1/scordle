@@ -83,7 +83,25 @@ export const munich2012: Match = {
   // Shootout: Wikipedia ("penaltyscore=3–4") and ESPN ("Chelsea advances 4-3
   // on penalties").
   extraTime: true,
-  penalties: { home: 3, away: 4 },
+  // Kicks: Wikipedia ("Lahm went first"; Mata, Olić saved; Čech "tipped"
+  // Schweinsteiger's "onto the post") and ESPN's commentary (every kick in
+  // order, "Penalty saved!" for Mata, Olić and Schweinsteiger).
+  penalties: {
+    home: 3,
+    away: 4,
+    kicks: [
+      { team: "home", taker: "lahm", result: "scored" },
+      { team: "away", taker: "mata", result: "saved" },
+      { team: "home", taker: "gomez", result: "scored" },
+      { team: "away", taker: "david-luiz", result: "scored" },
+      { team: "home", taker: "neuer", result: "scored" },
+      { team: "away", taker: "lampard", result: "scored" },
+      { team: "home", taker: "olic", result: "saved" },
+      { team: "away", taker: "cole", result: "scored" },
+      { team: "home", taker: "schweinsteiger", result: "saved" },
+      { team: "away", taker: "drogba", result: "scored" },
+    ],
+  },
   events: [
     // A header from Kroos's cross (Wikipedia; Daily Maverick says Ribéry).
     { type: "goal", team: "home", minute: 83, extra: 0, scorer: "muller", assist: "kroos", ownGoal: false },

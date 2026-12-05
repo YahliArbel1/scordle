@@ -61,8 +61,16 @@ Collect, for both teams:
 - if the match went to **extra time**: confirm it in two sources, including
   whether anyone scored in it (a source saying "the score stayed the same"
   counts);
-- if there was a **penalty shootout**: its score and winner, in two sources.
-  Shootout kicks are **not goals**: never put them in `events`.
+- if there was a **penalty shootout**: its score and winner, in two sources,
+  and **every kick in order**: the taker, and whether it was scored, saved
+  (by the goalkeeper, also onto the post) or missed (over, wide, off the
+  woodwork). Wikipedia's match box lists each team's kicks in order, and its
+  summary names the misses; ESPN's commentary page lists every kick
+  ("Goal!", "Penalty saved!", "Penalty missed"). If no source says which team
+  kicked first, the rules may settle it: a shootout stops as soon as it's
+  decided, so a team that took one kick fewer kicked second (`validateMatch`
+  checks the order). Shootout kicks are **not goals**: never put them in
+  `events`.
 
 Sources:
 - **Source 1: English Wikipedia's article on the match** (finals and famous
@@ -218,9 +226,12 @@ same comments style. Rules (all checked by `src/data/validateMatch.ts`):
   there was any, **never** counting a shootout; must equal the goals listed.
 - **extraTime**: `extraTime: true` only if the match went to extra time;
   otherwise leave it out (not `false`). Needed for any minute over 90.
-- **penalties**: `penalties: { home: N, away: M }` only after a shootout, with
-  the shootout score; needs `extraTime: true`, a level `finalScore` and a
-  winner. Comment the two sources above it, like `src/engine/fixtures/istanbul-2005.ts`.
+- **penalties**: only after a shootout: `penalties: { home: N, away: M, kicks: [...] }`
+  with the shootout score and every kick in order,
+  `{ team: "home", taker: "<player id>", result: "scored" | "saved" | "missed" }`.
+  Needs `extraTime: true`, a level `finalScore` and a winner; the kicks
+  must take turns, add up to the score and stop at the deciding kick.
+  Comment the sources above it, like `src/engine/fixtures/munich-2012.ts`.
 - **Colors**: the club's/nation's primary and secondary colors as `#rrggbb`.
 - **competitionId**: a key in `src/data/competitions.ts`. If the competition is
   new, add it there (id, name, colors).

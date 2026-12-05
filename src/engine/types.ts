@@ -14,6 +14,23 @@ export interface Score {
  */
 export const MAX_GOALS_PER_TEAM = 9;
 
+/**
+ * One kick in a penalty shootout. "saved" means the goalkeeper stopped it
+ * (also onto the post); "missed" means it went over, wide or off the
+ * woodwork without a save.
+ */
+export interface ShootoutKick {
+  team: Side;
+  /** A player id from that team. */
+  taker: string;
+  result: "scored" | "saved" | "missed";
+}
+
+/** A penalty shootout: its score and every kick in the order taken. */
+export interface Shootout extends Score {
+  kicks: ShootoutKick[];
+}
+
 /** A player in the matchday squad (starting XI + substitutes). */
 export interface Player {
   id: string;
@@ -108,7 +125,7 @@ export interface Match {
    */
   extraTime?: true;
   /** The penalty shootout, only after a draw in extra time. Shown as information; worth no points. */
-  penalties?: Score;
+  penalties?: Shootout;
   /**
    * What the match is remembered for, shown when the player asks for a hint
    * (it costs points, see engine/hint.ts). In our own words, from a source.

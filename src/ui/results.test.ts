@@ -40,8 +40,8 @@ describe("endLabel and shootoutText", () => {
   it("names the shootout winner with their kicks first", () => {
     expect(shootoutText({ ...istanbul2005, penalties: undefined })).toBeNull();
     expect(shootoutText(istanbul2005)).toBe("Liverpool win 3–2 on penalties");
-    expect(shootoutText({ ...istanbul2005, penalties: { home: 2, away: 3 } })).toBe("Liverpool win 3–2 on penalties");
-    expect(shootoutText({ ...istanbul2005, penalties: { home: 5, away: 4 } })).toBe("AC Milan win 5–4 on penalties");
+    expect(shootoutText({ ...istanbul2005, penalties: { ...istanbul2005.penalties!, home: 2, away: 3 } })).toBe("Liverpool win 3–2 on penalties");
+    expect(shootoutText({ ...istanbul2005, penalties: { ...istanbul2005.penalties!, home: 5, away: 4 } })).toBe("AC Milan win 5–4 on penalties");
   });
 });
 
