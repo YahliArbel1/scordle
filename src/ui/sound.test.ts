@@ -16,6 +16,7 @@ const frame = (shown: number, finished = false): TimelineFrame => ({
   progress: 0,
   score: { home: 0, away: 0 },
   shown,
+  shootout: null,
   current: null,
   finished,
 });
