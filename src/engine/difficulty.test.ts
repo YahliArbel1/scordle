@@ -77,6 +77,11 @@ describe("matchDifficulty", () => {
       "2016-07-10-euro-final-por-fra": "easy",
       "2018-05-26-ucl-final-rma-liv": "medium",
       "2010-07-11-wc-final-ned-esp": "easy",
+      "2025-04-08-ucl-qf-ars-rma": "medium",
+      "2014-07-13-wc-final-ger-arg": "easy",
+      "2023-03-05-pl-liv-mun": "medium",
+      "2024-07-09-euro-sf-esp-fra": "medium",
+      "2022-05-04-ucl-sf-rma-mci": "medium",
     });
   });
 

@@ -13,12 +13,17 @@ import { lisbon2004 } from "../engine/fixtures/lisbon-2004";
 import { lisbon2014 } from "../engine/fixtures/lisbon-2014";
 import { lisbon2020 } from "../engine/fixtures/lisbon-2020";
 import { liverpool2019 } from "../engine/fixtures/liverpool-2019";
+import { liverpool2023 } from "../engine/fixtures/liverpool-2023";
+import { london2025 } from "../engine/fixtures/london-2025";
 import { lusail2022Final } from "../engine/fixtures/lusail-2022-final";
 import { lusail2022Group } from "../engine/fixtures/lusail-2022-group";
 import { lusail2022Sf } from "../engine/fixtures/lusail-2022-sf";
+import { madrid2022 } from "../engine/fixtures/madrid-2022";
 import { manchester2012 } from "../engine/fixtures/manchester-2012";
 import { mexicoCity1986 } from "../engine/fixtures/mexico-city-1986";
 import { munich2012 } from "../engine/fixtures/munich-2012";
+import { munich2024 } from "../engine/fixtures/munich-2024";
+import { rio2014 } from "../engine/fixtures/rio-2014";
 import { saintDenis2016 } from "../engine/fixtures/saint-denis-2016";
 import { salvador2014 } from "../engine/fixtures/salvador-2014";
 import type { Match } from "../engine/types";
@@ -45,20 +50,27 @@ export const matches: Match[] = [
   lusail2022Group,
   manchester2012,
   lisbon2004,
-  // To come: #10 6 Dec to #23 19 Dec 2026. From #14, matches with and
-  // without extra time take turns (the user's choice, 5 Dec 2026).
-  kazan2018,
-  lusail2022Sf,
+  // To come: #10 6 Dec to #28 24 Dec 2026, in the order the user chose
+  // (5 Dec 2026). #10-#16 are final; five more matches (Italy-England,
+  // Real Madrid-Dortmund, Morocco-Portugal, PSG-Inter, Argentina-Brazil)
+  // will go in between from #17.
   lusail2022Final,
-  lisbon2014,
+  london2025,
+  berlin2024,
+  rio2014,
   amsterdam2019,
   berlin2006,
-  salvador2014,
-  munich2012,
-  berlin2024,
-  johannesburg2010Qf,
+  kyiv2018,
+  kazan2018,
   lisbon2020,
   saintDenis2016,
-  kyiv2018,
+  munich2012,
   johannesburg2010Final,
+  salvador2014,
+  liverpool2023,
+  munich2024,
+  madrid2022,
+  lisbon2014,
+  lusail2022Sf,
+  johannesburg2010Qf,
 ];
