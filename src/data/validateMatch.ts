@@ -1,4 +1,4 @@
-import { GOAL_KINDS, RUBRIC_SCORES, MAX_GOALS_PER_TEAM, type GoalEvent, type Match, type Side } from "../engine/types";
+import { GOAL_KINDS, RUBRIC_SCORES, MAX_GOALS_PER_TEAM, type GoalEvent, type Match, type Shootout, type ShootoutKick, type Side } from "../engine/types";
 import { isPeriodEnd, LAST_MINUTE } from "../engine/minute";
 import { competitions as defaultCompetitions, type Competition } from "./competitions";
 
@@ -238,6 +238,78 @@ function extraTimeProblems(match: Match): string[] {
     }
   }
   if (penalties.home === penalties.away) problems.push("penalties must have a winner; the shootout is level");
+  problems.push(...shootoutKickProblems(match, penalties));
+  return problems;
+}
+
+const KICK_RESULTS = ["scored", "saved", "missed"];
+/** In a shootout no one kicks twice until all 11 players on the pitch have kicked. */
+const PLAYERS_ON_PITCH = 11;
+
+/**
+ * True when the shootout is over after these kicks: in the first five kicks
+ * each, when one team can no longer catch up; after that (sudden death), when
+ * both teams have kicked the same number of times and one has scored more.
+ */
+export function shootoutDecided(kicks: readonly ShootoutKick[]): boolean {
+  const taken = { home: 0, away: 0 };
+  const scored = { home: 0, away: 0 };
+  for (const k of kicks) {
+    taken[k.team]++;
+    if (k.result === "scored") scored[k.team]++;
+  }
+  if (taken.home < 5 || taken.away < 5) {
+    return scored.home > scored.away + (5 - taken.away) || scored.away > scored.home + (5 - taken.home);
+  }
+  return taken.home === taken.away && scored.home !== scored.away;
+}
+
+/**
+ * Every kick of the shootout, in order: the teams take turns, each kick has a
+ * taker from the kicking team, the goals add up to the shootout score, and
+ * the list stops at the kick that decided it.
+ */
+function shootoutKickProblems(match: Match, penalties: Shootout): string[] {
+  const { kicks } = penalties;
+  if (!Array.isArray(kicks) || kicks.length === 0) {
+    return ["penalties.kicks must list every kick of the shootout, in order"];
+  }
+  const problems: string[] = [];
+  const teams = { home: match.homeTeam, away: match.awayTeam };
+  kicks.forEach((k, i) => {
+    const n = i + 1;
+    if (k.team !== "home" && k.team !== "away") {
+      problems.push(`shootout kick ${n}: team "${k.team}" must be home or away`);
+      return;
+    }
+    if (!teams[k.team].players.some((p) => p.id === k.taker)) {
+      problems.push(`shootout kick ${n}: taker "${k.taker}" is not a ${teams[k.team].name} player`);
+    }
+    if (!KICK_RESULTS.includes(k.result)) {
+      problems.push(`shootout kick ${n}: result "${k.result}" must be one of ${KICK_RESULTS.join(", ")}`);
+    }
+    if (i > 0 && kicks[i - 1]!.team === k.team) {
+      problems.push(`shootout kick ${n}: ${teams[k.team].name} kick twice in a row; the teams take turns`);
+    }
+  });
+
+  for (const side of ["home", "away"] as const) {
+    const own = kicks.filter((k) => k.team === side);
+    const goals = own.filter((k) => k.result === "scored").length;
+    if (goals !== penalties[side]) {
+      problems.push(`penalties.${side} is ${penalties[side]} but ${goals} of ${teams[side].name}'s kicks were scored`);
+    }
+    const firstRound = own.slice(0, PLAYERS_ON_PITCH).map((k) => k.taker);
+    const twice = firstRound.find((t, i) => firstRound.indexOf(t) !== i);
+    if (twice) problems.push(`shootout: "${twice}" kicks twice before all ${teams[side].name} players have kicked`);
+  }
+
+  const decidedAt = kicks.findIndex((_, i) => shootoutDecided(kicks.slice(0, i + 1)));
+  if (decidedAt === -1) {
+    problems.push("shootout: the kicks listed don't decide it; a kick is missing");
+  } else if (decidedAt < kicks.length - 1) {
+    problems.push(`shootout: it was decided at kick ${decidedAt + 1}, but ${kicks.length} kicks are listed`);
+  }
   return problems;
 }
 

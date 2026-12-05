@@ -107,7 +107,24 @@ export const lusail2022Final: Match = {
   // Shootout: Wikipedia ("penaltyscore=4–2"; Coman saved, Tchouaméni wide)
   // and ESPN ("Argentina win 4-2 on penalties").
   extraTime: true,
-  penalties: { home: 4, away: 2 },
+  // Kicks: Wikipedia (Mbappé and Messi first; "Martínez then saved Coman's
+  // shot"; Tchouaméni "sent his shot wide") and ESPN's commentary (every kick
+  // in order: Coman "saved", Tchouaméni "misses to the left"). France kicked
+  // first.
+  penalties: {
+    home: 4,
+    away: 2,
+    kicks: [
+      { team: "away", taker: "mbappe", result: "scored" },
+      { team: "home", taker: "messi", result: "scored" },
+      { team: "away", taker: "coman", result: "saved" },
+      { team: "home", taker: "dybala", result: "scored" },
+      { team: "away", taker: "tchouameni", result: "missed" },
+      { team: "home", taker: "paredes", result: "scored" },
+      { team: "away", taker: "kolo-muani", result: "scored" },
+      { team: "home", taker: "montiel", result: "scored" },
+    ],
+  },
   events: [
     // Penalty after Dembélé fouled Di María (Wikipedia, ESPN).
     { type: "goal", team: "home", minute: 23, extra: 0, scorer: "messi", assist: null, ownGoal: false, kind: "penalty" },

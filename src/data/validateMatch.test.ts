@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { istanbul2005 } from "../engine/fixtures/istanbul-2005";
-import type { Match } from "../engine/types";
-import { validateMatch, validateMatchList } from "./validateMatch";
+import type { Match, ShootoutKick } from "../engine/types";
+import { shootoutDecided, validateMatch, validateMatchList } from "./validateMatch";
 
 /** A deep copy of the Istanbul match with some changes applied. */
 function broken(change: (m: Match) => void): Match {
@@ -115,7 +115,7 @@ describe("validateMatch", () => {
   describe("extra time and penalties", () => {
     // Istanbul really went to extra time and penalties (2-3); these change that.
     const shootout = (penalties: { home: number; away: number }) =>
-      broken((m) => ((m.extraTime = true), (m.penalties = penalties)));
+      broken((m) => ((m.extraTime = true), (m.penalties = { ...m.penalties!, ...penalties })));
 
     it("accepts a shootout after a draw in extra time", () => {
       expect(validateMatch(shootout({ home: 2, away: 3 }))).toEqual([]);
@@ -136,8 +136,58 @@ describe("validateMatch", () => {
     });
 
     it("rejects a level or impossible shootout", () => {
-      expectProblem(shootout({ home: 4, away: 4 }), "must have a winner");
+      // The kicks no longer add up either; only the winner message matters here.
+      expect(validateMatch(shootout({ home: 4, away: 4 })).join(" ")).toContain("must have a winner");
       expect(validateMatch(shootout({ home: -1, away: 3 })).join(" ")).toContain("penalties.home is -1");
+    });
+
+    describe("shootout kicks", () => {
+      // Istanbul's real shootout: Milan first; Serginho, Pirlo and Shevchenko
+      // missed, Riise missed; Liverpool won 3-2 at the ninth kick.
+      const kicksChanged = (change: (k: ShootoutKick[]) => void) =>
+        broken((m) => change(m.penalties!.kicks));
+
+      it("rejects a shootout with no kicks listed", () => {
+        expectProblem(kicksChanged((k) => k.splice(0)), "must list every kick");
+      });
+
+      it("rejects a taker who isn't in the kicking team", () => {
+        expectProblem(kicksChanged((k) => (k[0]!.taker = "gerrard")), 'taker "gerrard" is not a AC Milan player');
+      });
+
+      it("rejects an unknown result", () => {
+        expectProblem(kicksChanged((k) => (k[0]!.result = "post" as never)), 'result "post" must be one of');
+      });
+
+      it("rejects the same team kicking twice in a row", () => {
+        // Swapping two kicks keeps the score but breaks the turns.
+        const m = kicksChanged((k) => ([k[0], k[1]] = [k[1]!, k[0]!]));
+        expect(validateMatch(m).join(" ")).toContain("kick twice in a row");
+      });
+
+      it("rejects kicks that don't add up to the shootout score", () => {
+        // Hamann's kick saved instead: Liverpool would have scored only 2.
+        const m = kicksChanged((k) => (k[1]!.result = "saved"));
+        expect(validateMatch(m).join(" ")).toContain("penalties.away is 3 but 2 of Liverpool's kicks were scored");
+      });
+
+      it("rejects a kick listed after the shootout was decided", () => {
+        const m = kicksChanged((k) => k.push({ team: "away", taker: "gerrard", result: "scored" }));
+        m.penalties!.away = 4;
+        expectProblem(m, "decided at kick 9, but 10 kicks are listed");
+      });
+
+      it("rejects a list that stops before the shootout was decided", () => {
+        const m = kicksChanged((k) => k.pop());
+        // Without Shevchenko's miss it's 2-3 after 4-4 kicks: Milan could still level.
+        m.penalties!.home = 2;
+        expectProblem(m, "don't decide it");
+      });
+
+      it("rejects a player kicking twice before all eleven have kicked", () => {
+        const m = kicksChanged((k) => (k[2]!.taker = "serginho"));
+        expectProblem(m, '"serginho" kicks twice');
+      });
     });
 
     it("rejects extraTime set to anything but true", () => {
@@ -254,6 +304,7 @@ describe("validateMatch", () => {
     it("requires a bench of at least 5 players per team", () => {
       // The mistake this catches: listing only the substitutes who came on.
       const onlyUsedSubs = broken((m) => {
+        in90Minutes(m); // Milan's shootout takers include bench players
         const bench = m.homeTeam.players.filter((p) => p.sub);
         m.homeTeam.players = m.homeTeam.players.filter((p) => !p.sub || bench.indexOf(p) < 3);
       });
@@ -441,5 +492,31 @@ describe("validateMatchList", () => {
     expect(validateMatchList([istanbul2005, istanbul2005])).toEqual([
       'match id "2005-05-25-ucl-final-acm-liv" appears more than once',
     ]);
+  });
+});
+
+describe("shootoutDecided", () => {
+  const kick = (team: "home" | "away", result: ShootoutKick["result"]): ShootoutKick => ({ team, taker: "x", result });
+  /** Kicks taken in turn, home first: "s" scored, "m" missed. */
+  const turns = (code: string) => [...code].map((c, i) => kick(i % 2 === 0 ? "home" : "away", c === "s" ? "scored" : "missed"));
+
+  it("is not decided while both teams can still win", () => {
+    expect(shootoutDecided([])).toBe(false);
+    expect(shootoutDecided(turns("smss"))).toBe(false); // 2-1 after two each
+  });
+
+  it("ends early when one team can no longer catch up", () => {
+    // 3-0 after three each: away can reach at most 2.
+    expect(shootoutDecided(turns("smsmsm"))).toBe(true);
+    // 3-0 after three home kicks and two away: away can reach at most 3, so not yet.
+    expect(shootoutDecided(turns("smsms"))).toBe(false);
+  });
+
+  it("goes to sudden death after five each, ending on an even number of kicks", () => {
+    const level = turns("ssssssssss"); // 5-5
+    expect(shootoutDecided(level)).toBe(false);
+    expect(shootoutDecided([...level, kick("home", "scored")])).toBe(false);
+    expect(shootoutDecided([...level, kick("home", "scored"), kick("away", "saved")])).toBe(true);
+    expect(shootoutDecided([...level, kick("home", "scored"), kick("away", "scored")])).toBe(false);
   });
 });

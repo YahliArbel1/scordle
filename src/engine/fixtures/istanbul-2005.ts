@@ -71,7 +71,27 @@ export const istanbul2005: Match = {
   // time", "Liverpool won 3–2 on penalties". UEFA.com: "Milan 3-3 Liverpool
   // (2-3 on pens)".
   extraTime: true,
-  penalties: { home: 2, away: 3 },
+  // Kicks: Wikipedia's match box lists each team's kicks in order, and its
+  // summary says "Milan were first to take a penalty". UEFA.com's report
+  // ("Liverpool triumph in Turkey"): Serginho "fired Milan's first penalty
+  // over", Dudek saved from Pirlo and Shevchenko, Riise "was blocked by
+  // Dida", Hamann and Cissé "nervelessly converted". Tomasson, Kaká and
+  // Šmicer scoring: Wikipedia only (UEFA's report doesn't name them).
+  penalties: {
+    home: 2,
+    away: 3,
+    kicks: [
+      { team: "home", taker: "serginho", result: "missed" },
+      { team: "away", taker: "hamann", result: "scored" },
+      { team: "home", taker: "pirlo", result: "saved" },
+      { team: "away", taker: "cisse", result: "scored" },
+      { team: "home", taker: "tomasson", result: "scored" },
+      { team: "away", taker: "riise", result: "saved" },
+      { team: "home", taker: "kaka", result: "scored" },
+      { team: "away", taker: "smicer", result: "scored" },
+      { team: "home", taker: "shevchenko", result: "saved" },
+    ],
+  },
   events: [
     { type: "goal", team: "home", minute: 1, extra: 0, scorer: "maldini", assist: "pirlo", ownGoal: false },
     { type: "goal", team: "home", minute: 39, extra: 0, scorer: "crespo", assist: "shevchenko", ownGoal: false },

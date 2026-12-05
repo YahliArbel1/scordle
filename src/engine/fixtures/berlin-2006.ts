@@ -94,7 +94,27 @@ export const berlin2006: Match = {
   // Shootout: Wikipedia ("penaltyscore=5–3") and ESPN ("Italy advances 5-3
   // on penalties").
   extraTime: true,
-  penalties: { home: 5, away: 3 },
+  // Kicks: Wikipedia's match box lists each team's kicks in order; Trezeguet
+  // "hit the crossbar" (Wikipedia; FIFA.com, "Grosso strikes gold for
+  // Italy"). ESPN's match page pairs the takers the same way (Pirlo-Wiltord,
+  // Materazzi-Trezeguet, De Rossi-Abidal, Del Piero-Sagnol, then Grosso).
+  // Italy kicked first: France took only four kicks, so Grosso's fifth
+  // could only have ended it if Italy started.
+  penalties: {
+    home: 5,
+    away: 3,
+    kicks: [
+      { team: "home", taker: "pirlo", result: "scored" },
+      { team: "away", taker: "wiltord", result: "scored" },
+      { team: "home", taker: "materazzi", result: "scored" },
+      { team: "away", taker: "trezeguet", result: "missed" },
+      { team: "home", taker: "de-rossi", result: "scored" },
+      { team: "away", taker: "abidal", result: "scored" },
+      { team: "home", taker: "del-piero", result: "scored" },
+      { team: "away", taker: "sagnol", result: "scored" },
+      { team: "home", taker: "grosso", result: "scored" },
+    ],
+  },
   events: [
     // Penalty after Materazzi fouled Malouda (Wikipedia, Bleacher Report).
     { type: "goal", team: "away", minute: 7, extra: 0, scorer: "zidane", assist: null, ownGoal: false, kind: "penalty" },
