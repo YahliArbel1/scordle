@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { istanbul2005, istanbul2005Guess } from "../engine/fixtures/istanbul-2005";
 import { buildResults, cardsByEvent } from "./results";
-import { cuesBetween, goalCues, loadMuted, MUTED_KEY, pointsCues, saveMuted } from "./sound";
+import { cuesBetween, goalCues, kickCues, loadMuted, MUTED_KEY, pointsCues, saveMuted } from "./sound";
 import type { StorageLike } from "./savedGuess";
 import type { TimelineFrame } from "./timeline";
 
@@ -19,6 +19,30 @@ const frame = (shown: number, finished = false): TimelineFrame => ({
   shootout: null,
   current: null,
   finished,
+});
+
+describe("cuesBetween with a shootout", () => {
+  const inShootout = (finished = false): TimelineFrame => ({
+    ...frame(6, finished),
+    shootout: { taken: 0, score: { home: 0, away: 0 }, current: null },
+  });
+
+  it("blows the final whistle when extra time ends, before the kicks", () => {
+    expect(cuesBetween(frame(6), inShootout())).toEqual(["final-whistle"]);
+  });
+
+  it("doesn't blow it again during the kicks or when they end", () => {
+    expect(cuesBetween(inShootout(), inShootout())).toEqual([]);
+    expect(cuesBetween(inShootout(), inShootout(true))).toEqual([]);
+  });
+});
+
+describe("kickCues", () => {
+  it("rises for a kick that goes in, falls for a save or a miss", () => {
+    expect(kickCues("scored")).toEqual(["kick-scored"]);
+    expect(kickCues("saved")).toEqual(["kick-failed"]);
+    expect(kickCues("missed")).toEqual(["kick-failed"]);
+  });
 });
 
 describe("cuesBetween (whistles)", () => {

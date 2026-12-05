@@ -13,6 +13,7 @@
 // follow, one at a time, in the order they were taken (match.penalties.kicks).
 
 import { PERIOD_ENDS, periodOf } from "../engine/minute";
+import { ballLandsAt } from "./sceneFrames";
 import type { Match, Score, ShootoutKick, Side } from "../engine/types";
 
 /** How long the clock takes to run from 0' to 90', without pauses. */
@@ -33,8 +34,12 @@ export const SHOOTOUT_INTRO_MS = 1500;
 export const MAX_KICK_MS = 2500;
 /** All kicks together never take longer than this, even in a long sudden death. */
 export const SHOOTOUT_BUDGET_MS = 30000;
-/** How far into its time a kick's result shows (the shot comes first). */
-export const KICK_REVEAL = 0.5;
+/**
+ * How far into its time a kick's result shows: when the ball reaches the
+ * goal in the penalty scene, which plays over the kick's MAX_KICK_MS (sped
+ * up when kicks are shorter).
+ */
+export const KICK_REVEAL = ballLandsAt("penalty") / MAX_KICK_MS;
 
 export interface TimelineKick {
   /** Index into match.penalties.kicks. */

@@ -22,6 +22,7 @@ import {
   reboundSceneAt,
   PENALTY_SPOT,
   penaltySceneAt,
+  shootoutTargets,
   SCENE_HEIGHT,
   SCENE_MS,
   SCENE_WIDTH,
@@ -220,6 +221,55 @@ describe("penaltySceneAt", () => {
     const grounded = sceneAt(1900, "top-left");
     expect(jumping.scorer.y).toBeLessThan(grounded.scorer.y);
     expect(jumping.shadows.at(-1)).toEqual(grounded.shadows.at(-1));
+  });
+});
+
+describe("penaltySceneAt: a shootout kick that doesn't go in", () => {
+  const goalCenter = (GOAL.left + GOAL.right) / 2;
+  const keeperCenter = (f: SceneFrame) => f.keeper.x + KEEPER_DIVE_LEFT[0]!.length / 2;
+
+  for (const target of ["top-left", "top-right", "low-middle"] as ShotTarget[]) {
+    for (const outcome of ["saved", "missed"] as const) {
+      const all = frames((t) => sceneAt(t, target, outcome));
+      it(`${target}, ${outcome}: same run-up and strike as a goal, no ripple, no celebration`, () => {
+        for (const t of [0, 500, 1000, 1150]) expect(sceneAt(t, target, outcome)).toEqual(sceneAt(t, target));
+        expect(all.every(({ f }) => f.netShift === 0)).toBe(true);
+        expect(all.some(({ f }) => f.scorer.frame === "celebrate")).toBe(false);
+        expect(all.at(-1)!.f.scorer.frame).toBe("despair");
+      });
+    }
+  }
+
+  it("saved: the keeper dives the right way and the ball comes back out", () => {
+    const left = sceneAt(SCENE_MS, "top-left", "saved");
+    expect(left.keeper.sprite).toBe("dive-left");
+    expect(keeperCenter(left)).toBeLessThan(goalCenter);
+    expect(sceneAt(SCENE_MS, "top-right", "saved").keeper.sprite).toBe("dive-right");
+    for (const target of ["top-left", "top-right", "low-middle"] as ShotTarget[]) {
+      const end = sceneAt(SCENE_MS, target, "saved").ball;
+      expect(end.y).toBeGreaterThan(GOAL.line); // in front of the goal, not in it
+    }
+  });
+
+  it("saved down the middle: the keeper stays on his feet", () => {
+    expect(frames((t) => sceneAt(t, "low-middle", "saved")).every(({ f }) => f.keeper.sprite === "stand")).toBe(true);
+  });
+
+  it("missed: the keeper dives the wrong way and the ball ends above the crossbar", () => {
+    for (const target of ["top-left", "top-right", "low-middle"] as ShotTarget[]) {
+      const last = sceneAt(SCENE_MS, target, "missed");
+      expect(last.ball.y).toBeLessThan(GOAL.top);
+      expect(last.keeper.sprite).toBe(sceneAt(SCENE_MS, target).keeper.sprite);
+    }
+  });
+});
+
+describe("shootoutTargets", () => {
+  it("uses every target before repeating one, the same way every time", () => {
+    const targets = shootoutTargets("2005-05-25-ucl-final-acm-liv", 9);
+    expect(new Set(targets.slice(0, 3)).size).toBe(3);
+    expect(targets.slice(3, 6)).toEqual(targets.slice(0, 3));
+    expect(shootoutTargets("2005-05-25-ucl-final-acm-liv", 9)).toEqual(targets);
   });
 });
 

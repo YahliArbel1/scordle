@@ -10,10 +10,11 @@ import { cardsByEvent, minuteLabel, playerName, shootoutText, type FieldResult, 
 import { browserStorage } from "./savedGuess";
 import { colorVars, CompetitionBar, PixelIcon } from "./shared";
 import { GoalScene } from "./GoalScene";
-import { ballLandsAt, SCENE_MS, scenesForMatch } from "./sceneFrames";
-import { cuesBetween, goalCues, loadMuted, pointsCues, saveMuted } from "./sound";
+import { ballLandsAt, SCENE_MS, scenesForMatch, shootoutTargets } from "./sceneFrames";
+import { ShootoutBoard } from "./ShootoutBoard";
+import { cuesBetween, goalCues, kickCues, loadMuted, pointsCues, saveMuted } from "./sound";
 import { playCue, stopAll } from "./synth";
-import { advance, buildTimeline, SPEEDS, timelineAt, type Speed, type TimelineFrame } from "./timeline";
+import { advance, buildTimeline, MAX_KICK_MS, SPEEDS, timelineAt, type Speed, type TimelineFrame } from "./timeline";
 
 interface MatchAnimationProps {
   match: Match;
@@ -64,6 +65,8 @@ export function MatchAnimation({ match, view, onDone }: MatchAnimationProps) {
   const cards = useMemo(() => cardsByEvent(match, view), [match, view]);
   // Each goal's scene, chosen from the data (penalty, own goal, or open play).
   const scenes = useMemo(() => scenesForMatch(match.id, match.events), [match]);
+  // Where each shootout kick goes in its scene (in, saved or over the bar).
+  const kickTargets = useMemo(() => shootoutTargets(match.id, match.penalties?.kicks.length ?? 0), [match]);
   const [elapsed, setElapsed] = useState(0);
   const [speed, setSpeed] = useState<Speed>(1);
   // Sounds are on unless the player muted them before (remembered in the browser).
@@ -98,15 +101,27 @@ export function MatchAnimation({ match, view, onDone }: MatchAnimationProps) {
 
   const frame = timelineAt(timeline, elapsed);
 
-  // Whistles: kick-off on the first frame, the final whistle at full time.
-  // Only runs when the match ends, not on every tick.
+  // Whistles: kick-off on the first frame, the final whistle at full time
+  // (or when a shootout starts). Only runs when the match ends, not on every tick.
   const lastSoundFrame = useRef<TimelineFrame | null>(null);
+  const inShootout = frame.shootout !== null;
   useEffect(() => {
     const cues = cuesBetween(lastSoundFrame.current, frame);
     lastSoundFrame.current = frame;
     if (!mutedRef.current) cues.forEach(playCue);
-    // Deliberately only this one: it is the only change that makes a whistle.
-  }, [frame.finished]);
+    // Deliberately only these: they are the only changes that make a whistle.
+  }, [frame.finished, inShootout]);
+
+  // A shootout kick's sound, once, the moment its result shows on the board.
+  const kicksTaken = frame.shootout?.taken ?? 0;
+  const soundedKicks = useRef(0);
+  useEffect(() => {
+    const kicks = match.penalties?.kicks ?? [];
+    for (let i = soundedKicks.current; i < kicksTaken; i++) {
+      if (!mutedRef.current) kickCues(kicks[i]!.result).forEach(playCue);
+    }
+    soundedKicks.current = Math.max(soundedKicks.current, kicksTaken);
+  }, [kicksTaken, match]);
 
   // A goal's two sounds, once each per goal: the goal itself when the ball
   // hits the net in the scene, and your points when the goal card shows them.
@@ -167,6 +182,15 @@ export function MatchAnimation({ match, view, onDone }: MatchAnimationProps) {
     shownGoals.reduce((sum, g) => sum + cards[g.eventIndex]!.points, 0) +
     (frame.finished ? view.result.points + view.summary.hint : 0);
 
+  // The shootout kick being taken: its taker, and how far into its scene we
+  // are (the scene plays over MAX_KICK_MS, faster when kicks are shorter).
+  const kick = frame.shootout?.current ?? null;
+  const kickData = kick ? match.penalties!.kicks[kick.kickIndex]! : null;
+  const kickTeam = kick && (kick.side === "home" ? match.homeTeam : match.awayTeam);
+  const kickOpponent = kickTeam === match.homeTeam ? match.awayTeam : match.homeTeam;
+  const kickTaker = kickData && kickTeam ? kickTeam.players.find((p) => p.id === kickData.taker) : undefined;
+  const kickT = kick ? ((elapsed - kick.atMs) * MAX_KICK_MS) / timeline.shootout!.kickMs : 0;
+
   return (
     <main className="screen animation" ref={screenRef}>
       <CompetitionBar match={match} />
@@ -175,6 +199,8 @@ export function MatchAnimation({ match, view, onDone }: MatchAnimationProps) {
         {frame.finished ? (
           // Short, it only shows for a moment; the results then say "After extra time".
           <span className="full-time pixel">Full time</span>
+        ) : inShootout ? (
+          <span className="live-tag pixel">Penalties</span>
         ) : (
           // A still dot, the same as "● Today" on the home page (no blinking: it tires the eyes).
           <span className="live-tag pixel">
@@ -214,29 +240,55 @@ export function MatchAnimation({ match, view, onDone }: MatchAnimationProps) {
 
       {/* Under the score, once the clock passes 90': "Extra time", then the
           shootout (if any). Only now, after the guess, may the screen say so. */}
-      {frame.period > 2 && <p className="shootout-note pixel">{(frame.finished && shootout) || "Extra time"}</p>}
+      {frame.period > 2 && !inShootout && <p className="shootout-note pixel">Extra time</p>}
+
+      {/* During a shootout its board takes the place of the progress bar
+          (the match is over), so the page keeps about the same height. */}
+      {frame.shootout && <ShootoutBoard match={match} taken={frame.shootout.taken} />}
 
       {/* 0' to full time, with a mark for each goal so far in its team's colors,
           and a line where each half (and each half of extra time) begins. */}
-      <div className="anim-track" aria-hidden="true">
-        <div className="anim-track-fill" style={{ width: `${frame.progress * 100}%` }} />
-        {timeline.periodStarts.slice(1).map((start) => (
-          <span key={start} className="anim-track-half" style={{ left: `${(start / timeline.totalUnits) * 100}%` }} />
-        ))}
-        {shownGoals.map((g) => (
-          <span
-            key={g.eventIndex}
-            className="anim-track-goal"
-            style={{
-              left: `${(g.unit / timeline.totalUnits) * 100}%`,
-              ...colorVars(g.side === "home" ? match.homeTeam.colors : match.awayTeam.colors),
-            }}
-          />
-        ))}
-      </div>
+      {!inShootout && (
+        <div className="anim-track" aria-hidden="true">
+          <div className="anim-track-fill" style={{ width: `${frame.progress * 100}%` }} />
+          {timeline.periodStarts.slice(1).map((start) => (
+            <span key={start} className="anim-track-half" style={{ left: `${(start / timeline.totalUnits) * 100}%` }} />
+          ))}
+          {shownGoals.map((g) => (
+            <span
+              key={g.eventIndex}
+              className="anim-track-goal"
+              style={{
+                left: `${(g.unit / timeline.totalUnits) * 100}%`,
+                ...colorVars(g.side === "home" ? match.homeTeam.colors : match.awayTeam.colors),
+              }}
+            />
+          ))}
+        </div>
+      )}
 
       {/* The goal being shown right now. aria-live reads it out to screen readers. */}
-      <div className="anim-goal-slot" aria-live="polite">
+      <div className={`anim-goal-slot${inShootout ? " in-shootout" : ""}`} aria-live="polite">
+        {/* The shootout: its title, each kick's scene with the taker's name,
+            then the winner. */}
+        {inShootout && !kick && <p className="shootout-title pixel">{frame.finished ? shootout : "Penalties"}</p>}
+        {kick && kickTeam && kickData && (
+          <div className="kick-scene" style={colorVars(kickTeam.colors)}>
+            <GoalScene
+              scene="penalty"
+              target={kickTargets[kick.kickIndex]!}
+              outcome={kickData.result}
+              scorerColors={kickTeam.colors}
+              opponentColors={kickOpponent.colors}
+              number={kickTaker?.number ?? 0}
+              crowd={[match.homeTeam.colors, match.awayTeam.colors]}
+              t={kickT}
+            />
+            <p className="kick-caption">
+              <span className="pixel">{kickTeam.name}</span> {playerName(match, kickData.taker)}
+            </p>
+          </div>
+        )}
         {showScene && current && (
           <GoalScene
             scene={scenes[frame.current!.eventIndex]!.scene}

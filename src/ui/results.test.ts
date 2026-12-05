@@ -5,6 +5,7 @@ import {
   buildResults,
   cardsByEvent,
   endLabel,
+  kickSlots,
   minuteLabel,
   pairLeftovers,
   playerName,
@@ -42,6 +43,36 @@ describe("endLabel and shootoutText", () => {
     expect(shootoutText(istanbul2005)).toBe("Liverpool win 3–2 on penalties");
     expect(shootoutText({ ...istanbul2005, penalties: { ...istanbul2005.penalties!, home: 2, away: 3 } })).toBe("Liverpool win 3–2 on penalties");
     expect(shootoutText({ ...istanbul2005, penalties: { ...istanbul2005.penalties!, home: 5, away: 4 } })).toBe("AC Milan win 5–4 on penalties");
+  });
+});
+
+describe("kickSlots", () => {
+  // Istanbul: Milan (home) first. Serginho ✗, Hamann ✓, Pirlo ✗ (saved),
+  // Cissé ✓, Tomasson ✓, Riise ✗ (saved), Kaká ✓, Šmicer ✓, Shevchenko ✗ (saved).
+  const kicks = istanbul2005.penalties!.kicks;
+
+  it("starts with five empty circles per team", () => {
+    expect(kickSlots(kicks, "home", 0)).toEqual([null, null, null, null, null]);
+  });
+
+  it("fills each team's circles in the order its kicks were taken", () => {
+    expect(kickSlots(kicks, "home", 3)).toEqual(["missed", "saved", null, null, null]);
+    expect(kickSlots(kicks, "away", 3)).toEqual(["scored", null, null, null, null]);
+  });
+
+  it("leaves a circle empty when the shootout ended before that kick", () => {
+    // Liverpool took only four: Shevchenko's miss ended it.
+    expect(kickSlots(kicks, "away", 9)).toEqual(["scored", "scored", "saved", "scored", null]);
+    expect(kickSlots(kicks, "home", 9)).toEqual(["missed", "saved", "scored", "scored", "saved"]);
+  });
+
+  it("adds circles in sudden death", () => {
+    const long = Array.from({ length: 14 }, (_, i) => ({
+      team: i % 2 === 0 ? ("home" as const) : ("away" as const),
+      taker: "x",
+      result: "scored" as const,
+    }));
+    expect(kickSlots(long, "home", 14)).toHaveLength(7);
   });
 });
 

@@ -411,8 +411,17 @@ export function ballLandsAt(scene: SceneKind): number {
   }[scene];
 }
 
-/** Where everything is `t` ms into a scene. */
-export function sceneFrameAt(scene: SceneKind, t: number, target: ShotTarget): SceneFrame {
+/**
+ * Where each shootout kick goes: the targets in a mixed-up order for the
+ * match (seeded by its id, so it always looks the same), cycled.
+ */
+export function shootoutTargets(matchId: string, count: number): ShotTarget[] {
+  const order = seededShuffle(TARGETS, hashString(`${matchId}#shootout`));
+  return Array.from({ length: count }, (_, i) => order[i % order.length]!);
+}
+
+/** Where everything is `t` ms into a scene. `outcome` is for a penalty only (a shootout kick). */
+export function sceneFrameAt(scene: SceneKind, t: number, target: ShotTarget, outcome?: PenaltyOutcome): SceneFrame {
   switch (scene) {
     case "own-goal":
       return ownGoalSceneAt(t);
@@ -429,7 +438,7 @@ export function sceneFrameAt(scene: SceneKind, t: number, target: ShotTarget): S
     case "dribble":
       return dribbleSceneAt(t, target);
     case "penalty":
-      return penaltySceneAt(t, target);
+      return penaltySceneAt(t, target, outcome);
   }
 }
 
@@ -685,28 +694,58 @@ function scorerFrame(time: number): ScorerFrame {
   return "celebrate";
 }
 
+/** How a penalty ends: in the net, stopped by the keeper, or over the bar. */
+export type PenaltyOutcome = "scored" | "saved" | "missed";
+
+/**
+ * Where a saved shot meets the keeper's gloves: low in the corner he dives
+ * to, or his body when he stays up for a shot down the middle.
+ */
+const SAVE_POINT: Record<ShotTarget, { x: number; y: number }> = {
+  "top-left": { x: 36, y: 30 },
+  "top-right": { x: 78, y: 30 },
+  "low-middle": { x: 57, y: 28 },
+};
+/** How long a saved ball takes to bounce back off the keeper. */
+const REBOUND_MS = 400;
+/** A missed shot ends this high: over the crossbar, in the crowd. */
+const OVER_BAR_Y = GOAL.top - 8;
+
 /**
  * A penalty, `t` ms into the scene: a run-up from behind and to the left of
- * the spot, the strike, the keeper diving the wrong way, then a celebration.
+ * the spot, the strike, then one of three endings (`outcome`):
+ * - scored: the keeper dives the wrong way and the taker celebrates;
+ * - saved: the keeper dives the right way (or stays up for a shot down the
+ *   middle) and the ball bounces back off his gloves;
+ * - missed: the keeper dives the wrong way and the ball flies over the bar.
+ * After a save or a miss the taker holds his head.
  */
-export function penaltySceneAt(t: number, target: ShotTarget): SceneFrame {
+export function penaltySceneAt(t: number, target: ShotTarget, outcome: PenaltyOutcome = "scored"): SceneFrame {
   const time = Math.max(0, Math.min(t, SCENE_MS));
+  const scored = outcome === "scored";
 
-  // Run-up from the bottom left to just behind the ball; after the goal he
+  // Run-up from the bottom left to just behind the ball; after a goal he
   // jumps for joy (up and down every 150 ms).
   const run = time / RUN_ENDS;
-  const jumping = time >= CELEBRATE_AT && Math.floor((time - CELEBRATE_AT) / 150) % 2 === 0;
+  const jumping = scored && time >= CELEBRATE_AT && Math.floor((time - CELEBRATE_AT) / 150) % 2 === 0;
   const groundY = Math.round(lerp(52, 41, run));
+  const frame = scorerFrame(time);
   const scorer = {
-    frame: scorerFrame(time),
+    frame: !scored && frame === "celebrate" ? ("despair" as const) : frame,
     x: Math.round(lerp(40, 44, run)),
     y: groundY - (jumping ? 2 : 0),
   };
 
-  // The shot: from the spot to the target, shrinking and spinning as it goes.
+  // The shot: from the spot to where it ends, shrinking and spinning as it
+  // goes; a save then knocks it back out towards us.
   const flight = (time - KICK_AT) / (BALL_LANDS - KICK_AT);
-  const end = TARGET_POINT[target];
-  const ball =
+  const end =
+    outcome === "saved"
+      ? SAVE_POINT[target]
+      : outcome === "missed"
+        ? { x: TARGET_POINT[target].x, y: OVER_BAR_Y }
+        : TARGET_POINT[target];
+  let ball: SceneFrame["ball"] =
     time >= KICK_AT
       ? {
           x: Math.round(lerp(BALL_SPOT.x, end.x, flight)),
@@ -715,21 +754,34 @@ export function penaltySceneAt(t: number, target: ShotTarget): SceneFrame {
           spin: (flight < 1 && Math.floor(time / 60) % 2 === 1 ? 1 : 0) as 0 | 1,
         }
       : { ...BALL_SPOT, size: 5 as const, spin: 0 as const };
+  if (outcome === "saved" && time > BALL_LANDS) {
+    const back = Math.min(1, (time - BALL_LANDS) / REBOUND_MS);
+    const away = end.x < 57 ? 6 : -6; // back towards the middle
+    ball = {
+      x: Math.round(lerp(end.x, end.x + away, back)),
+      y: Math.round(lerp(end.y, GOAL.line + 8, back)),
+      size: 4,
+      spin: (back < 1 && Math.floor(time / 60) % 2 === 1 ? 1 : 0) as 0 | 1,
+    };
+  }
 
   // The keeper bounces on his toes during the run-up, pushes off just after
-  // the kick, flies the wrong way and lands on the grass.
+  // the kick and lands on the grass: the wrong way, unless he saves it.
   const standY = GOAL.line - KEEPER_STAND.length + 1;
   const takeoff = KICK_AT + 50;
   const dive = (time - takeoff - 80) / 300;
-  const side = DIVE[target] === "dive-left" ? -1 : 1;
+  const wrongWay = DIVE[target];
+  const diveTo = outcome === "saved" ? (wrongWay === "dive-left" ? "dive-right" : "dive-left") : wrongWay;
+  const side = diveTo === "dive-left" ? -1 : 1;
+  const staysUp = outcome === "saved" && target === "low-middle";
   let keeper: SceneFrame["keeper"];
-  if (time < takeoff) {
-    keeper = { sprite: "stand", x: 52, y: standY + (Math.floor(time / 250) % 2) };
+  if (time < takeoff || staysUp) {
+    keeper = { sprite: "stand", x: 52, y: standY + (time < takeoff ? Math.floor(time / 250) % 2 : 0) };
   } else if (dive <= 0) {
     keeper = { sprite: "stand", x: 52 + side * 3, y: standY - 2 }; // pushing off
   } else {
     keeper = {
-      sprite: DIVE[target],
+      sprite: diveTo,
       x: Math.round(lerp(48 + side * 2, side < 0 ? 37 : 59, dive)),
       // Up a little, then down onto the grass.
       y: Math.round(lerp(24, 32, dive) - Math.sin(Math.min(1, dive) * Math.PI) * 3),
@@ -737,11 +789,16 @@ export function penaltySceneAt(t: number, target: ShotTarget): SceneFrame {
   }
 
   // The ball's shadow runs along the ground from the spot to the goal line
-  // while the ball itself rises towards the top corner.
-  const ballGroundY = time >= KICK_AT ? Math.round(lerp(BALL_SPOT.y + 5, GOAL.line - 1, flight)) : BALL_SPOT.y + 5;
+  // while the ball itself rises; after a save it follows the ball back out.
+  const ballGroundY =
+    outcome === "saved" && time > BALL_LANDS
+      ? ball.y + ball.size
+      : time >= KICK_AT
+        ? Math.round(lerp(BALL_SPOT.y + 5, GOAL.line - 1, Math.min(1, flight)))
+        : BALL_SPOT.y + 5;
   const shadows = shadowsFor(scorer.x, groundY, keeper, { x: ball.x, groundY: ballGroundY, size: ball.size });
 
-  return { scorer, ball, keeper, netShift: netShiftAt(time, BALL_LANDS), shadows, extras: [] };
+  return { scorer, ball, keeper, netShift: scored ? netShiftAt(time, BALL_LANDS) : 0, shadows, extras: [] };
 }
 
 /** The net ripples for a moment after the ball hits it. */

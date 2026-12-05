@@ -107,6 +107,12 @@ export function playCue(cue: Cue): void {
     case "full-house":
       notes(ctx, out, now, [1046.5, 1318.5, 1568, 2093], 0.1); // C6 E6 G6 C7
       break;
+    case "kick-scored":
+      notes(ctx, out, now, [784, 1046.5], 0.09); // G5, C6
+      break;
+    case "kick-failed":
+      notes(ctx, out, now, [392, 311], 0.16); // G4, E-flat 4: a little "aww"
+      break;
     case "final-whistle":
       // Like a real referee: two short blasts and a long one.
       whistle(ctx, out, now, 0.35);
