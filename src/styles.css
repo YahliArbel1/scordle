@@ -1655,6 +1655,111 @@ button.hint-box:focus-visible {
   border-radius: 6px;
 }
 
+/* The penalty shootout board (ShootoutBoard.tsx): in the animation it takes
+   the place of the progress bar, so it stays as small: one row laid out like
+   the score board above (home | score | away), a circle per kick. */
+.shootout-board {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 0 4px;
+  padding: 4px 8px;
+  background: var(--panel);
+  border: 2px solid var(--panel-edge);
+  border-radius: 8px;
+}
+
+.shootout-kicks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+/* Each team's circles sit under its name and grow towards the middle. */
+.shootout-kicks.home {
+  justify-content: flex-end;
+}
+
+.kick-dot {
+  display: grid;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1;
+  border: 2px solid var(--panel-edge);
+  border-radius: 50%;
+}
+
+.kick-dot.in {
+  color: #062a14;
+  background: #3ddc84;
+  border-color: #3ddc84;
+  animation: pop 0.3s ease-out both;
+}
+
+.kick-dot.out {
+  color: #fff;
+  background: var(--live);
+  border-color: var(--live);
+  animation: pop 0.3s ease-out both;
+}
+
+.shootout-score {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  line-height: 1;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+/* A kick's scene has no points sticker above it, so the room kept for one
+   goes to the shootout board instead (".animation" to win over the
+   screen-size rules). */
+.animation .anim-goal-slot.in-shootout {
+  margin-top: 8px;
+}
+
+/* "Penalties" before the first kick, then the winner at the end. */
+.shootout-title {
+  margin: 0;
+  padding: 40px 12px;
+  font-size: 0.85rem;
+  line-height: 1.8;
+  text-align: center;
+  color: var(--accent);
+  animation: pop 0.3s ease-out both;
+}
+
+/* A shootout kick: its scene, with the taker's team and name laid over the
+   bottom of it (not under it, so the page doesn't grow). */
+.kick-scene {
+  position: relative;
+  width: fit-content;
+  margin: 0 auto;
+}
+
+.kick-caption {
+  position: absolute;
+  right: 0;
+  bottom: 9px;
+  left: 0;
+  margin: 0;
+  padding: 3px 8px;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  text-align: center;
+  color: #fff;
+  background: rgba(5, 10, 7, 0.75);
+}
+
+.kick-caption .pixel {
+  font-size: 0.55rem;
+  color: var(--accent);
+}
+
 .anim-track-fill {
   height: 100%;
   background: var(--accent);

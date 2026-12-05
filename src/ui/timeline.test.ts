@@ -2,7 +2,19 @@ import { describe, expect, it } from "vitest";
 import { barcelona1999 } from "../engine/fixtures/barcelona-1999";
 import { barcelona2017 } from "../engine/fixtures/barcelona-2017";
 import type { GoalEvent, Match } from "../engine/types";
-import { advance, buildTimeline, clockLabel, MAX_GOAL_PAUSE_MS, RUN_MS, timelineAt } from "./timeline";
+import { istanbul2005 } from "../engine/fixtures/istanbul-2005";
+import {
+  advance,
+  buildTimeline,
+  clockLabel,
+  KICK_REVEAL,
+  MAX_GOAL_PAUSE_MS,
+  MAX_KICK_MS,
+  RUN_MS,
+  SHOOTOUT_BUDGET_MS,
+  SHOOTOUT_INTRO_MS,
+  timelineAt,
+} from "./timeline";
 
 const goal = (team: "home" | "away", minute: number, extra = 0): GoalEvent => ({
   type: "goal",
@@ -178,6 +190,84 @@ describe("timelineAt", () => {
     expect(t0.durationMs).toBe(RUN_MS);
     expect(timelineAt(t0, RUN_MS / 2).clock).toBe("45'");
     expect(timelineAt(t0, RUN_MS).clock).toBe("90'");
+  });
+});
+
+describe("penalty shootout", () => {
+  // Istanbul 2005: 3-3 after extra time; nine kicks, Milan (home) first:
+  // Serginho over, Hamann scored, Pirlo saved, Cissé scored, Tomasson scored,
+  // Riise saved, Kaká scored, Šmicer scored, Shevchenko saved: 2-3.
+  const timeline = buildTimeline(istanbul2005);
+  const shootout = timeline.shootout!;
+  /** The moment kick `i` (0-based) starts. */
+  const kickStart = (i: number) => shootout.kicks[i]!.atMs;
+  const revealed = (i: number) => kickStart(i) + shootout.kickMs * KICK_REVEAL;
+
+  it("has no shootout for a match decided in play", () => {
+    expect(buildTimeline(barcelona1999).shootout).toBeNull();
+    expect(timelineAt(buildTimeline(barcelona1999), 1e9).shootout).toBeNull();
+  });
+
+  it("starts when extra time ends, then a title, then the kicks in order", () => {
+    const matchEnd = timeline.runMs + istanbul2005.events.length * timeline.pauseMs;
+    expect(shootout.startMs).toBe(matchEnd);
+    expect(shootout.kicks.map((k) => k.side)).toEqual(["home", "away", "home", "away", "home", "away", "home", "away", "home"]);
+    expect(kickStart(0)).toBe(matchEnd + SHOOTOUT_INTRO_MS);
+    expect(shootout.kickMs).toBe(MAX_KICK_MS);
+    expect(timeline.durationMs).toBe(kickStart(8) + MAX_KICK_MS);
+  });
+
+  it("keeps the match score and the clock at the end of extra time during the kicks", () => {
+    const frame = timelineAt(timeline, kickStart(3));
+    expect(frame.score).toEqual({ home: 3, away: 3 });
+    expect(frame.clock).toBe("120'");
+    expect(frame.period).toBe(4);
+    expect(frame.progress).toBe(1);
+    expect(frame.current).toBeNull();
+    expect(frame.finished).toBe(false);
+  });
+
+  it("shows nothing of the shootout before extra time ends", () => {
+    expect(timelineAt(timeline, shootout.startMs - 1).shootout).toBeNull();
+  });
+
+  it("shows the title before the first kick: no kicks yet, 0-0", () => {
+    expect(timelineAt(timeline, shootout.startMs).shootout).toEqual({ taken: 0, score: { home: 0, away: 0 }, current: null });
+  });
+
+  it("shows each kick's result halfway through it, not before", () => {
+    // Hamann (kick 2, scored): taken, but not counted until revealed.
+    const before = timelineAt(timeline, revealed(1) - 1).shootout!;
+    expect(before.current?.kickIndex).toBe(1);
+    expect(before.taken).toBe(1);
+    expect(before.score).toEqual({ home: 0, away: 0 });
+    const after = timelineAt(timeline, revealed(1)).shootout!;
+    expect(after.current?.kickIndex).toBe(1);
+    expect(after.taken).toBe(2);
+    expect(after.score).toEqual({ home: 0, away: 1 });
+  });
+
+  it("counts only the kicks that were scored", () => {
+    // After five kicks: Serginho ✗, Hamann ✓, Pirlo ✗, Cissé ✓, Tomasson ✓.
+    expect(timelineAt(timeline, revealed(4)).shootout!.score).toEqual({ home: 1, away: 2 });
+  });
+
+  it("ends on the real shootout score with every kick taken", () => {
+    const end = timelineAt(timeline, timeline.durationMs);
+    expect(end.shootout).toEqual({ taken: 9, score: { home: 2, away: 3 }, current: null });
+    expect(end.finished).toBe(true);
+  });
+
+  it("shortens each kick in a long sudden death so the kicks stay within the budget", () => {
+    const long = structuredClone(istanbul2005);
+    long.penalties!.kicks = Array.from({ length: 24 }, (_, i) => ({
+      team: i % 2 === 0 ? ("home" as const) : ("away" as const),
+      taker: "x",
+      result: "scored" as const,
+    }));
+    const s = buildTimeline(long).shootout!;
+    expect(s.kickMs).toBeLessThan(MAX_KICK_MS);
+    expect(s.kickMs * s.kicks.length).toBeLessThanOrEqual(SHOOTOUT_BUDGET_MS);
   });
 });
 

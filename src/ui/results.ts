@@ -16,6 +16,7 @@ import {
   type Guess,
   type Match,
   type Score,
+  type ShootoutKick,
   type Side,
 } from "../engine/types";
 
@@ -134,6 +135,22 @@ export function scoringRules(): { what: string; points: string }[] {
 /** What the screen says when the match is over: "Full time", or "After extra time". */
 export function endLabel(match: Pick<Match, "extraTime">): string {
   return match.extraTime ? "After extra time" : "Full time";
+}
+
+/** Every team gets five circles on the shootout board at the start; sudden death adds more. */
+const FIRST_ROUND_KICKS = 5;
+
+/**
+ * One team's circles on the shootout board: the results of its kicks among
+ * the first `taken` (in the order taken), then empty ones (null) up to five.
+ */
+export function kickSlots(
+  kicks: readonly ShootoutKick[],
+  side: Side,
+  taken: number,
+): (ShootoutKick["result"] | null)[] {
+  const shown = kicks.slice(0, taken).filter((k) => k.team === side).map((k) => k.result);
+  return [...shown, ...Array<null>(Math.max(0, FIRST_ROUND_KICKS - shown.length)).fill(null)];
 }
 
 /**

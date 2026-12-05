@@ -20,6 +20,7 @@ import {
   SCORER_WIDTH,
   sceneFrameAt,
   shade,
+  type PenaltyOutcome,
   type SceneKind,
   type ShotTarget,
   type Sprite,
@@ -37,6 +38,8 @@ interface GoalSceneProps {
   crowd: [Colors, Colors];
   /** Milliseconds into the scene. */
   t: number;
+  /** For a shootout kick: whether it went in (the default), was saved or missed. */
+  outcome?: PenaltyOutcome;
 }
 
 /** On-screen size of one scene pixel. */
@@ -70,13 +73,13 @@ function seeded(seed: number) {
   };
 }
 
-export function GoalScene({ scene, target, scorerColors, opponentColors, number, crowd, t }: GoalSceneProps) {
+export function GoalScene({ scene, target, scorerColors, opponentColors, number, crowd, t, outcome }: GoalSceneProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     const ctx = canvasRef.current?.getContext("2d");
     if (!ctx) return;
-    const frame = sceneFrameAt(scene, t, target);
+    const frame = sceneFrameAt(scene, t, target, outcome);
 
     // Night sky and the crowd behind the goal, in both teams' colors:
     // fans as 2x2 heads-and-shirts, so they read as people, not noise.
@@ -177,7 +180,7 @@ export function GoalScene({ scene, target, scorerColors, opponentColors, number,
     const digits = numberSprite(number);
     const numberX = frame.scorer.x + Math.floor((SCORER_WIDTH - digits[0]!.length) / 2);
     drawSprite(ctx, digits, numberX, frame.scorer.y + NUMBER_TOP, { "#": kit.number });
-  }, [scene, target, scorerColors, opponentColors, number, crowd, t]);
+  }, [scene, target, scorerColors, opponentColors, number, crowd, t, outcome]);
 
   return (
     <canvas

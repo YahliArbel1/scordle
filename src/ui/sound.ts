@@ -2,6 +2,7 @@
 // which sounds ("cues") to play, and the player's mute setting. The sounds
 // themselves are made in synth.ts.
 
+import type { ShootoutKick } from "../engine/types";
 import type { GoalCard } from "./results";
 import type { StorageLike } from "./savedGuess";
 import type { TimelineFrame } from "./timeline";
@@ -11,18 +12,29 @@ export type Cue =
   | "goal" // the crowd roars (silent for now: waiting for a CC0 recording)
   | "hit" // a two-note ding: you got something right on this goal
   | "full-house" // a short rising tune: everything right on this goal
-  | "final-whistle"; // three whistles at full time
+  | "final-whistle" // three whistles at full time (before a shootout, at the end of extra time)
+  | "kick-scored" // a shootout kick goes in: two quick rising notes
+  | "kick-failed"; // a shootout kick is saved or missed: two falling low notes
+
+/** True once the match itself is over: at full time, or when a shootout begins. */
+const matchOver = (frame: TimelineFrame | null) => !!frame && (frame.finished || frame.shootout !== null);
 
 /**
  * The whistles: kick-off on the first frame (`prev` is null) and the final
- * whistle when the animation reaches full time. A goal's sounds come from
- * goalCues and pointsCues.
+ * whistle when the match is over (at the end of extra time if a shootout
+ * follows). A goal's sounds come from goalCues and pointsCues, a shootout
+ * kick's from kickCues.
  */
 export function cuesBetween(prev: TimelineFrame | null, next: TimelineFrame): Cue[] {
   const cues: Cue[] = [];
   if (prev === null) cues.push("kickoff");
-  if (next.finished && !prev?.finished) cues.push("final-whistle");
+  if (matchOver(next) && !matchOver(prev)) cues.push("final-whistle");
   return cues;
+}
+
+/** The sound of a shootout kick, the moment its result shows. */
+export function kickCues(result: ShootoutKick["result"]): Cue[] {
+  return [result === "scored" ? "kick-scored" : "kick-failed"];
 }
 
 /** The sound of the goal itself, the moment the ball hits the net in the scene. */

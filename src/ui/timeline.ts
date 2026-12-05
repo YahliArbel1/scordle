@@ -8,9 +8,13 @@
 // has 47 units in its first half, so 45+2 is drawn after 45 and before 46.
 // A match that went to extra time has four periods (45, 45, 15 and 15
 // minutes, each with its own stoppage time) instead of two.
+//
+// After a shootout the clock stops at the end of extra time and the kicks
+// follow, one at a time, in the order they were taken (match.penalties.kicks).
 
 import { PERIOD_ENDS, periodOf } from "../engine/minute";
-import type { Match, Score, Side } from "../engine/types";
+import { ballLandsAt } from "./sceneFrames";
+import type { Match, Score, ShootoutKick, Side } from "../engine/types";
 
 /** How long the clock takes to run from 0' to 90', without pauses. */
 export const RUN_MS = 10000;
@@ -23,6 +27,46 @@ const MS_PER_MINUTE = RUN_MS / 90;
 export const MAX_GOAL_PAUSE_MS = 6000;
 /** All goal pauses together never take longer than this, so even 8 goals stay around 50 s. */
 export const PAUSE_BUDGET_MS = 40000;
+
+/** The pause before the first kick, for the "Penalties" title. */
+export const SHOOTOUT_INTRO_MS = 1500;
+/** The longest time on one kick: the shot, then its result on the board. */
+export const MAX_KICK_MS = 2500;
+/** All kicks together never take longer than this, even in a long sudden death. */
+export const SHOOTOUT_BUDGET_MS = 30000;
+/**
+ * How far into its time a kick's result shows: when the ball reaches the
+ * goal in the penalty scene, which plays over the kick's MAX_KICK_MS (sped
+ * up when kicks are shorter).
+ */
+export const KICK_REVEAL = ballLandsAt("penalty") / MAX_KICK_MS;
+
+export interface TimelineKick {
+  /** Index into match.penalties.kicks. */
+  kickIndex: number;
+  side: Side;
+  result: ShootoutKick["result"];
+  /** When the kick starts, in ms from the start. */
+  atMs: number;
+}
+
+export interface TimelineShootout {
+  /** When the shootout starts (the end of extra time), in ms from the start. */
+  startMs: number;
+  kicks: TimelineKick[];
+  /** How long each kick takes. */
+  kickMs: number;
+}
+
+/** The shootout as the animation shows it at one moment. */
+export interface ShootoutFrame {
+  /** The kicks whose result shows so far. */
+  taken: number;
+  /** The shootout score after those kicks. */
+  score: Score;
+  /** The kick being taken now, or null during the title and after the last kick. */
+  current: TimelineKick | null;
+}
 
 export interface TimelineGoal {
   /** Index into match.events. */
@@ -46,6 +90,8 @@ export interface Timeline {
   /** How long the clock runs without pauses: RUN_MS, or longer with extra time. */
   runMs: number;
   pauseMs: number;
+  /** The kicks after the match, or null when there was no shootout. */
+  shootout: TimelineShootout | null;
   durationMs: number;
 }
 
@@ -62,6 +108,8 @@ export interface TimelineFrame {
   shown: number;
   /** The goal the clock is paused on, or null while the clock runs. */
   current: TimelineGoal | null;
+  /** Null until the match has ended, and always for a match with no shootout. */
+  shootout: ShootoutFrame | null;
   finished: boolean;
 }
 
@@ -96,7 +144,43 @@ export function buildTimeline(match: Match): Timeline {
     return { eventIndex: i, side: event.team, unit, atMs };
   });
 
-  return { goals, stoppage, periodStarts, totalUnits, runMs, pauseMs, durationMs: runMs + count * pauseMs };
+  const matchMs = runMs + count * pauseMs;
+  const shootout = buildShootout(match, matchMs);
+  const durationMs = shootout ? shootout.startMs + SHOOTOUT_INTRO_MS + shootout.kicks.length * shootout.kickMs : matchMs;
+  return { goals, stoppage, periodStarts, totalUnits, runMs, pauseMs, shootout, durationMs };
+}
+
+/** The shootout's kicks, starting when the match ends, or null when there was none. */
+function buildShootout(match: Match, startMs: number): TimelineShootout | null {
+  const kicks = match.penalties?.kicks ?? [];
+  if (kicks.length === 0) return null;
+  const kickMs = Math.min(MAX_KICK_MS, SHOOTOUT_BUDGET_MS / kicks.length);
+  return {
+    startMs,
+    kickMs,
+    kicks: kicks.map((k, i) => ({
+      kickIndex: i,
+      side: k.team,
+      result: k.result,
+      atMs: startMs + SHOOTOUT_INTRO_MS + i * kickMs,
+    })),
+  };
+}
+
+/** The shootout `t` ms after the animation started, or null before it begins. */
+function shootoutAt(shootout: TimelineShootout | null, t: number): ShootoutFrame | null {
+  if (!shootout || t < shootout.startMs) return null;
+  const score: Score = { home: 0, away: 0 };
+  let taken = 0;
+  let current: TimelineKick | null = null;
+  for (const kick of shootout.kicks) {
+    if (t < kick.atMs) break;
+    if (t < kick.atMs + shootout.kickMs) current = kick;
+    if (t < kick.atMs + shootout.kickMs * KICK_REVEAL) break;
+    taken += 1;
+    if (kick.result === "scored") score[kick.side] += 1;
+  }
+  return { taken, score, current };
 }
 
 /** The period (0-based) a position in match units belongs to; a period's last moment stays in it. */
@@ -143,6 +227,7 @@ export function timelineAt(timeline: Timeline, elapsedMs: number): TimelineFrame
     score,
     shown,
     current,
+    shootout: shootoutAt(timeline.shootout, t),
     finished: t >= timeline.durationMs,
   };
 }
