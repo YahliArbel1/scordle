@@ -142,6 +142,53 @@ tool focused questions ("the line-ups with shirt numbers and the goals with
 minutes"), not whole pages. Use the second source to confirm, not to re-read
 everything.
 
+### Israeli matches (Israel mode)
+
+Israeli league and national-team matches are thinly covered in English, so
+the usual two sources are often not enough. **Don't give up quickly**: before
+reporting a fact as missing, try **at least 6–8 sources**, searching in
+**Hebrew and English**, with different spellings of team and player names
+(e.g. "מכבי תל אביב הפועל תל אביב דרבי הרכבים", "Maccabi Tel Aviv Hapoel
+derby lineups"). Hebrew sources usually have more, and they are reliable.
+
+Sources to work through (tested 2026-12-09):
+- **Sport5 play-by-play** (`playbyplay.sport5.co.il/?GameID=…`; sport5 match
+  "review" links redirect there): starting XI and bench **with shirt
+  numbers**, substitutions, goals. From about 2022. Hebrew.
+- **Walla Sport** match reports (`sports.walla.co.il/item/…`): XI and the
+  subs who came on, scorers, minutes (no numbers). Back to at least 2010.
+- **ONE** (one.co.il), **Sport1**, **Maariv**, **Ynet**, **Haaretz** sports:
+  match reports and confirmed line-ups in articles.
+- **Hebrew Wikipedia** and **English Wikipedia** (club-season pages give
+  scorers and minutes; qualifier group pages give national-team scorers).
+- **Club websites** (e.g. maccabi-tlv.co.il, hapoelta-fc.co.il).
+- **ESPN** (full line-ups for the national team; Israeli league often empty)
+  and **TNT Sports / Eurosport** `/live-lineup.shtml` pages (full bench with
+  numbers for internationals and European-cup matches).
+- **national-football-teams.com**: national-team assists. Its terms forbid
+  copying, so use it **only to check facts**, never copy text from it.
+- Blocked for our tools, don't retry: football.org.il (IFA, HTTP 403),
+  worldfootball.net, football-lineups.com (forbids AI use), 11v11. FotMob and
+  Transfermarkt as above.
+
+**Reading Hebrew:** ask the fetch tool to **quote the Hebrew text** of the
+line-ups and goals, and translate it yourself. Summaries have swapped a
+scorer before. Put the quoted Hebrew for key facts in the report.
+
+**English names:** use the spelling from an English source (ESPN, Wikipedia,
+UEFA, club site in English). If no English source has the name, write the
+usual English transliteration of the Hebrew yourself (the user allows this)
+and list those names in the report.
+
+**What only the user can check:** when a fact is still missing or rests on
+one source after all that, end the report with an exact checklist for the
+user (e.g. "Transfermarkt / IFA site: Hapoel's unused substitutes, shirt
+numbers of …").
+
+**Hints for Israeli matches** matter even more: these matches are harder to
+remember, so the hint should name what fans call the match or what made it
+stand out (a nickname, a title decided, a famous moment), from a source.
+
 ## Step 4: write the data
 
 Use `src/engine/fixtures/barcelona-1999.ts` as the template: same structure,
