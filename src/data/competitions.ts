@@ -28,4 +28,10 @@ export const competitions: Record<string, Competition> = {
     name: "Premier League",
     colors: { primary: "#3d195b", secondary: "#ffffff" },
   },
+  copa: {
+    id: "copa",
+    name: "Copa América",
+    // Navy and yellow from the Copa América 2021 logo (whatthelogo.com).
+    colors: { primary: "#003282", secondary: "#fdce3d" },
+  },
 };

@@ -82,6 +82,12 @@ describe("matchDifficulty", () => {
       "2023-03-05-pl-liv-mun": "medium",
       "2024-07-09-euro-sf-esp-fra": "medium",
       "2022-05-04-ucl-sf-rma-mci": "medium",
+      "2021-07-11-euro-final-ita-eng": "easy",
+      "2024-06-01-ucl-final-bvb-rma": "medium",
+      "2022-12-10-wc-qf-mar-por": "medium",
+      "2025-05-31-ucl-final-psg-int": "medium",
+      "2021-07-10-copa-final-arg-bra": "easy",
+      "2018-07-15-wc-final-fra-cro": "easy",
     });
   });
 

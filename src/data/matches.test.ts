@@ -28,6 +28,10 @@ describe("daily order", () => {
     "2022-11-22-wc-group-arg-ksa", // #7
     "2012-05-13-pl-final-day-mci-qpr", // #8
     "2004-07-04-euro-final-por-gre", // #9, 5 Dec 2026
+    "2022-12-18-wc-final-arg-fra", // #10
+    "2025-04-08-ucl-qf-ars-rma", // #11
+    "2024-07-14-euro-final-esp-eng", // #12
+    "2014-07-13-wc-final-ger-arg", // #13, 9 Dec 2026
   ];
 
   it("never moves a day that was already played", () => {

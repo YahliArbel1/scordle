@@ -4,6 +4,7 @@ import { barcelona2017 } from "../engine/fixtures/barcelona-2017";
 import { beloHorizonte2014 } from "../engine/fixtures/belo-horizonte-2014";
 import { berlin2006 } from "../engine/fixtures/berlin-2006";
 import { berlin2024 } from "../engine/fixtures/berlin-2024";
+import { doha2022 } from "../engine/fixtures/doha-2022";
 import { istanbul2005 } from "../engine/fixtures/istanbul-2005";
 import { johannesburg2010Final } from "../engine/fixtures/johannesburg-2010-final";
 import { johannesburg2010Qf } from "../engine/fixtures/johannesburg-2010-qf";
@@ -14,6 +15,8 @@ import { lisbon2014 } from "../engine/fixtures/lisbon-2014";
 import { lisbon2020 } from "../engine/fixtures/lisbon-2020";
 import { liverpool2019 } from "../engine/fixtures/liverpool-2019";
 import { liverpool2023 } from "../engine/fixtures/liverpool-2023";
+import { london2021 } from "../engine/fixtures/london-2021";
+import { london2024 } from "../engine/fixtures/london-2024";
 import { london2025 } from "../engine/fixtures/london-2025";
 import { lusail2022Final } from "../engine/fixtures/lusail-2022-final";
 import { lusail2022Group } from "../engine/fixtures/lusail-2022-group";
@@ -21,9 +24,12 @@ import { lusail2022Sf } from "../engine/fixtures/lusail-2022-sf";
 import { madrid2022 } from "../engine/fixtures/madrid-2022";
 import { manchester2012 } from "../engine/fixtures/manchester-2012";
 import { mexicoCity1986 } from "../engine/fixtures/mexico-city-1986";
+import { moscow2018 } from "../engine/fixtures/moscow-2018";
 import { munich2012 } from "../engine/fixtures/munich-2012";
 import { munich2024 } from "../engine/fixtures/munich-2024";
+import { munich2025 } from "../engine/fixtures/munich-2025";
 import { rio2014 } from "../engine/fixtures/rio-2014";
+import { rio2021 } from "../engine/fixtures/rio-2021";
 import { saintDenis2016 } from "../engine/fixtures/saint-denis-2016";
 import { salvador2014 } from "../engine/fixtures/salvador-2014";
 import type { Match } from "../engine/types";
@@ -73,4 +79,11 @@ export const matches: Match[] = [
   lisbon2014,
   lusail2022Sf,
   johannesburg2010Qf,
+  // #29 25 Dec to #34 30 Dec 2026, added at the end (the user's choice, 9 Dec 2026).
+  london2021,
+  london2024,
+  doha2022,
+  munich2025,
+  rio2021,
+  moscow2018,
 ];
