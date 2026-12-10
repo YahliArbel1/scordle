@@ -34,4 +34,28 @@ export const competitions: Record<string, Competition> = {
     // Navy and yellow from the Copa América 2021 logo (whatthelogo.com).
     colors: { primary: "#003282", secondary: "#fdce3d" },
   },
+  // Israel mode. uel, unl and wcq: approximate colors picked to suit each
+  // competition's look, not taken from an official brand guide.
+  uel: {
+    id: "uel",
+    name: "UEFA Cup / Europa League",
+    colors: { primary: "#ff6900", secondary: "#ffffff" },
+  },
+  unl: {
+    id: "unl",
+    name: "UEFA Nations League",
+    colors: { primary: "#4b2e83", secondary: "#ffffff" },
+  },
+  wcq: {
+    id: "wcq",
+    name: "FIFA World Cup qualification",
+    colors: { primary: "#326295", secondary: "#ffffff" },
+  },
+  "ligat-haal": {
+    id: "ligat-haal",
+    name: "Israeli Premier League",
+    // Red and yellow sampled from the league's logo ("Ligat Winner", Hebrew
+    // Wikipedia's Logo_winner_ligat.png).
+    colors: { primary: "#e81820", secondary: "#f8e800" },
+  },
 };
