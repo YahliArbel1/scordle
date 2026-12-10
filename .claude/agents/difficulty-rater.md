@@ -23,6 +23,11 @@ a one-line reason:
 | `score`: how famous the score is | the exact score itself is famous (e.g. 7–1) | the result is remembered, not the exact score | the score isn't memorable |
 | `scorers`: how famous the scorers are | mostly global stars | a mix | mostly lesser-known players or own goals |
 
+**Israel mode** (files in `src/engine/fixtures/israel/`): judge `fame` and
+`scorers` **as an Israeli fan sees them** (the user's choice, 9 Dec 2026),
+since Israeli fans play that mode. "Casual fans" means casual Israeli fans,
+and "stars" includes players every Israeli fan knows (e.g. Zahavi).
+
 The code adds two more factors itself (`src/engine/difficulty.ts`), so
 don't score them, but do show them so the user sees the full picture:
 
