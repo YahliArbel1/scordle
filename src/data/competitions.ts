@@ -34,11 +34,18 @@ export const competitions: Record<string, Competition> = {
     // Navy and yellow from the Copa América 2021 logo (whatthelogo.com).
     colors: { primary: "#003282", secondary: "#fdce3d" },
   },
-  // Israel mode. uel, unl and wcq: approximate colors picked to suit each
+  // Israel mode. uefa-cup, uel, unl and wcq: approximate colors picked to suit each
   // competition's look, not taken from an official brand guide.
+  // The UEFA Cup was renamed the Europa League in 2009: each match shows the
+  // name of its own time.
+  "uefa-cup": {
+    id: "uefa-cup",
+    name: "UEFA Cup",
+    colors: { primary: "#ff6900", secondary: "#ffffff" },
+  },
   uel: {
     id: "uel",
-    name: "UEFA Cup / Europa League",
+    name: "UEFA Europa League",
     colors: { primary: "#ff6900", secondary: "#ffffff" },
   },
   unl: {
