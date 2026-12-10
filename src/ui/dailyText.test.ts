@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dailyLabel, formatCountdown } from "./dailyText";
+import { dailyLabel, dateLabel, formatCountdown } from "./dailyText";
 
 describe("dailyLabel", () => {
   it("shows day 0 as #1 with the start date", () => {
@@ -28,5 +28,12 @@ describe("formatCountdown", () => {
   it("never goes below zero", () => {
     expect(formatCountdown(0)).toBe("00:00:00");
     expect(formatCountdown(-5000)).toBe("00:00:00");
+  });
+});
+
+describe("dateLabel", () => {
+  it("writes a date as month and day", () => {
+    expect(dateLabel("2026-12-20")).toBe("DEC 20");
+    expect(dateLabel("2026-12-20", 12)).toBe("JAN 1");
   });
 });
