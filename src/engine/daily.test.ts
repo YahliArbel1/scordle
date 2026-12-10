@@ -5,6 +5,7 @@ import {
   dayFromQuery,
   getDailyMatch,
   getDayNumber,
+  hasStarted,
   localDate,
   timeUntilNextDaily,
 } from "./daily";
@@ -157,5 +158,22 @@ describe("dayFromQuery (development only)", () => {
     for (const search of ["", "?", "?day=", "?day=0", "?day=07", "?day=-1", "?day=2.5", "?day=abc", "?day=99999999"]) {
       expect(dayFromQuery(search), search).toBeNull();
     }
+  });
+});
+
+describe("hasStarted", () => {
+  it("is false before the start date and true from its local midnight", () => {
+    expect(hasStarted(new Date(2026, 10, 26, 23, 59), START)).toBe(false);
+    expect(hasStarted(new Date(2026, 10, 27, 0, 0), START)).toBe(true);
+    expect(hasStarted(new Date(2027, 0, 1), START)).toBe(true);
+  });
+
+  it("follows the player's own time zone", () => {
+    // 26 Nov 23:30 UTC is already 27 Nov in Israel, but not yet in New York.
+    const moment = new Date(Date.UTC(2026, 10, 26, 23, 30));
+    inTimeZone("Asia/Jerusalem");
+    expect(hasStarted(moment, START)).toBe(true);
+    inTimeZone("America/New_York");
+    expect(hasStarted(moment, START)).toBe(false);
   });
 });

@@ -42,6 +42,15 @@ export function getDayNumber(now: Date, start: string = DAILY_START): number {
 }
 
 /**
+ * True once the player's local date has reached `start`. Before that a mode
+ * has no game yet (getDayNumber would give day 0 early, so #1 would be
+ * played before its day and then again on it).
+ */
+export function hasStarted(now: Date, start: string = DAILY_START): boolean {
+  return dateIndex(localDate(now)) >= dateIndex(start);
+}
+
+/**
  * Today's match from the daily pool. After the last match it starts over
  * from the first (wrap-around).
  */
