@@ -6,9 +6,15 @@
 // starts over after the last match, so the same match comes back on a later
 // day and must be playable again then.
 //
+// Each mode has its own keys, so a guess in Israel mode never replaces the
+// Daily Game guess of the same day number. The Daily Game keys are the
+// original ones ("scordle:daily:3"), so guesses saved before modes existed
+// still load.
+//
 // Only the guess is saved. The results are recalculated from it, so there is
 // a single source of truth.
 
+import type { ModeId } from "../data/modes";
 import { MAX_GOALS_PER_TEAM, type Guess, type Match } from "../engine/types";
 
 /** The two localStorage methods we use. Tests pass a fake one. */
@@ -17,13 +23,13 @@ export interface StorageLike {
   setItem(key: string, value: string): void;
 }
 
-export const storageKey = (day: number) => `scordle:daily:${day}`;
+export const storageKey = (day: number, mode: ModeId = "daily") => `scordle:${mode}:${day}`;
 
 /** Saves the guess for `day`. Returns false if the browser refused (e.g. storage full or blocked). */
-export function saveGuess(storage: StorageLike | null, day: number, guess: Guess): boolean {
+export function saveGuess(storage: StorageLike | null, day: number, guess: Guess, mode: ModeId = "daily"): boolean {
   if (!storage) return false;
   try {
-    storage.setItem(storageKey(day), JSON.stringify(guess));
+    storage.setItem(storageKey(day, mode), JSON.stringify(guess));
     return true;
   } catch {
     return false;
@@ -35,11 +41,16 @@ export function saveGuess(storage: StorageLike | null, day: number, guess: Guess
  * broken JSON, the wrong shape, or a guess for a different match (the match
  * list changed). Ignoring bad data means the player can simply play again.
  */
-export function loadGuess(storage: StorageLike | null, day: number, match: Match): Guess | null {
+export function loadGuess(
+  storage: StorageLike | null,
+  day: number,
+  match: Match,
+  mode: ModeId = "daily",
+): Guess | null {
   if (!storage) return null;
   let raw: string | null;
   try {
-    raw = storage.getItem(storageKey(day));
+    raw = storage.getItem(storageKey(day, mode));
   } catch {
     return null;
   }
@@ -93,24 +104,26 @@ function isGuessFor(data: unknown, match: Match): data is Guess {
   return count("home") === home && count("away") === away;
 }
 
-export const hintKey = (day: number) => `scordle:hint:${day}`;
+/** "scordle:hint:2" for the Daily Game (the original key), "scordle:israel-hint:2" for Israel. */
+export const hintKey = (day: number, mode: ModeId = "daily") =>
+  mode === "daily" ? `scordle:hint:${day}` : `scordle:${mode}-hint:${day}`;
 
 /**
  * Remembers that the player revealed today's hint, the moment they reveal it
  * (not only when they submit), so reloading the page can't undo the cost.
  */
-export function saveHintUsed(storage: StorageLike | null, day: number): void {
+export function saveHintUsed(storage: StorageLike | null, day: number, mode: ModeId = "daily"): void {
   try {
-    storage?.setItem(hintKey(day), "1");
+    storage?.setItem(hintKey(day, mode), "1");
   } catch {
     // Storage blocked: the hint still costs points if they submit now.
   }
 }
 
 /** True if the player already revealed today's hint. */
-export function loadHintUsed(storage: StorageLike | null, day: number): boolean {
+export function loadHintUsed(storage: StorageLike | null, day: number, mode: ModeId = "daily"): boolean {
   try {
-    return storage?.getItem(hintKey(day)) === "1";
+    return storage?.getItem(hintKey(day, mode)) === "1";
   } catch {
     return false;
   }

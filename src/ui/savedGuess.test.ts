@@ -134,3 +134,30 @@ describe("saveHintUsed / loadHintUsed", () => {
     expect(loadHintUsed(null, 0)).toBe(false);
   });
 });
+
+describe("modes", () => {
+  it("keeps the Daily Game's original keys, so guesses saved before modes still load", () => {
+    expect(storageKey(3, "daily")).toBe("scordle:daily:3");
+    expect(hintKey(2, "daily")).toBe("scordle:hint:2");
+  });
+
+  it("gives Israel mode its own keys", () => {
+    expect(storageKey(3, "israel")).toBe("scordle:israel:3");
+    expect(hintKey(2, "israel")).toBe("scordle:israel-hint:2");
+  });
+
+  it("never mixes an Israel guess with the Daily Game guess of the same day", () => {
+    const storage = fakeStorage();
+    saveGuess(storage, 0, istanbul2005Guess, "israel");
+    expect(loadGuess(storage, 0, istanbul2005, "israel")).toEqual(istanbul2005Guess);
+    expect(loadGuess(storage, 0, istanbul2005, "daily")).toBeNull();
+    expect(loadGuess(storage, 0, istanbul2005)).toBeNull();
+  });
+
+  it("keeps the hint of each mode apart", () => {
+    const storage = fakeStorage();
+    saveHintUsed(storage, 4, "israel");
+    expect(loadHintUsed(storage, 4, "israel")).toBe(true);
+    expect(loadHintUsed(storage, 4)).toBe(false);
+  });
+});
