@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { israelMatches } from "../data/israelMatches";
 import { matches } from "../data/matches";
 import type { ResultKind } from "../engine/result";
 import { dailyLabel } from "./dailyText";
@@ -22,6 +23,18 @@ const input = (over: Partial<CardInput> = {}): CardInput => ({
 });
 
 describe("shareCardOps", () => {
+  it("names the mode on the LED board: Israel mode says ISRAEL", () => {
+    expect(texts(shareCardOps(input({ modeName: "ISRAEL", label: "#1 · DEC 20" })))[0]).toBe(
+      "SCORDLE · ISRAEL #1 · DEC 20",
+    );
+  });
+
+  it("keeps the longest Israel label inside the card's frame", () => {
+    const board = shareCardOps(input({ modeName: "ISRAEL", label: "#100 · DEC 31" })).find((op) => op.type === "text")!;
+    // Press Start 2P: every character is one font size wide.
+    expect(board.type === "text" && board.text.length * board.size).toBeLessThanOrEqual(CARD_SIZE - 2 * 14);
+  });
+
   it("shows the day, the logo, today's match, the points and the result", () => {
     expect(texts(shareCardOps(input()))).toEqual([
       "SCORDLE · DAILY #4 · NOV 30",
@@ -95,7 +108,7 @@ describe("shareCardOps", () => {
   });
 
   it("never spoils any match in the game, even after a perfect guess", () => {
-    for (const [day, m] of matches.entries()) {
+    for (const [day, m] of [...matches, ...israelMatches].entries()) {
       const guess = perfectGuess(m);
       const view = buildResults(m, guess);
       const ops = shareCardOps(
@@ -117,5 +130,6 @@ describe("shareCardFileName", () => {
   it("names the file after the day", () => {
     expect(shareCardFileName("#3 · NOV 29")).toBe("scordle-3.png");
     expect(shareCardFileName("no number")).toBe("scordle-result.png");
+    expect(shareCardFileName("#1 · DEC 20", "ISRAEL")).toBe("scordle-israel-1.png");
   });
 });

@@ -1,14 +1,17 @@
-// Plays one Daily Game round in a real (hidden) browser and saves screenshots
+// Plays one round of a daily mode (the Daily Game or Israel) in a real (hidden) browser and saves screenshots
 // of the match animation, so it can be checked frame by frame. It guesses the
 // real score and goals in a pattern that shows full houses, pairs and misses.
 //
 //   npm run screenshots                      today's match, phone size
 //   npm run screenshots -- --day 3           Daily Game #4 (Barcelona-PSG)
+//   npm run screenshots -- --mode israel     Israel #1 (or with --day N)
 //   npm run screenshots -- --every 500 --desktop
 //   npm run screenshots -- --size 1366x650   a short laptop window
 //
 // Options:
-//   --day N      which Daily Game to play (0 = the first, see src/engine/daily.ts)
+//   --mode M     daily (default) or israel (src/data/modes.ts)
+//   --day N      which day of the mode to play (0 = its #1, see src/engine/daily.ts);
+//                without it: today, or Israel #1 while that mode hasn't started
 //   --every MS   time between animation screenshots (default 1000)
 //   --from MS    start taking animation screenshots at this time (default 0)
 //   --until MS   stop taking animation screenshots after this time (default 60000)
@@ -29,6 +32,7 @@ import { createServer } from "vite";
 const { values } = parseArgs({
   options: {
     day: { type: "string" },
+    mode: { type: "string", default: "daily" },
     every: { type: "string", default: "1000" },
     until: { type: "string", default: "60000" },
     from: { type: "string", default: "0" },
@@ -41,9 +45,6 @@ const { values } = parseArgs({
 
 const OUT = "screenshots";
 const every = Number(values.every);
-// DAILY_START in src/engine/daily.ts; noon so the local date is never off by one.
-const start = new Date("2026-11-27T12:00:00");
-const today = values.day === undefined ? new Date() : new Date(start.getTime() + Number(values.day) * 86_400_000);
 
 await rm(OUT, { recursive: true, force: true });
 await mkdir(OUT, { recursive: true });
@@ -78,9 +79,19 @@ const shot = async (name, fullPage = false) => {
 
 try {
   // The same match the page will pick, loaded through Vite so the .ts files work.
-  const { matches } = await server.ssrLoadModule("/src/data/matches.ts");
-  const { getDailyMatch } = await server.ssrLoadModule("/src/engine/daily.ts");
-  const match = getDailyMatch(matches, today);
+  const { modes } = await server.ssrLoadModule("/src/data/modes.ts");
+  const { getDailyMatch, hasStarted } = await server.ssrLoadModule("/src/engine/daily.ts");
+  const mode = modes[values.mode];
+  if (!mode) throw new Error(`--mode must be daily or israel, not "${values.mode}"`);
+  // The mode's #1 at noon (so the local date is never off by one), plus --day days.
+  const start = new Date(`${mode.start}T12:00:00`);
+  let today = values.day === undefined ? new Date() : new Date(start.getTime() + Number(values.day) * 86_400_000);
+  if (!hasStarted(today, mode.start)) today = start;
+  const match = getDailyMatch(mode.matches, today, mode.start);
+  // The mode's card on the home page.
+  // ("Israeli Daily Game" also contains "Daily Game": the Daily card's name has the date's digit before it.)
+  const modeButton = () => page.getByRole("button", { name: mode.id === "israel" ? /Israeli Daily Game/ : /\d Daily Game/ });
+  console.log(`Mode: ${mode.id}, ${today.toDateString()}`);
   console.log(`Match: ${match.homeTeam.name} ${match.finalScore.home}-${match.finalScore.away} ${match.awayTeam.name}`);
 
   // Report any JavaScript error on the page.
@@ -103,7 +114,7 @@ try {
   await page.clock.install({ time: today });
   await page.goto(url);
 
-  await page.getByRole("button", { name: /Daily Game/ }).click();
+  await modeButton().click();
   await page.getByRole("button", { name: /Start guessing/ }).click();
 
   // --hint: reveal the hint (two taps: the price, then Reveal), then reload
@@ -114,7 +125,7 @@ try {
     await page.getByRole("button", { name: "Reveal" }).click();
     await shot("hint-open");
     await page.reload();
-    await page.getByRole("button", { name: /Daily Game/ }).click();
+    await modeButton().click();
     await page.getByRole("button", { name: /Start guessing/ }).click();
     const kept = await page.locator(".hint-box.open").count();
     console.log(`Hint after a reload: ${kept ? "still revealed" : "LOST"}`);
@@ -271,7 +282,7 @@ try {
   const mute = page.locator(".mute-btn");
   await mute.click();
   await page.reload();
-  await page.getByRole("button", { name: /Daily Game/ }).click();
+  await modeButton().click();
   await page.getByRole("button", { name: /Watch again/ }).click();
   console.log(`Mute after a reload: ${(await mute.getAttribute("aria-pressed")) === "true" ? "kept" : "LOST"}`);
   await shot("muted");

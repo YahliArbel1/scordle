@@ -40,6 +40,8 @@ export interface CardTeam {
 export interface CardInput {
   /** Today's Daily Game label, e.g. "#3 · NOV 29". */
   label: string;
+  /** The mode on the LED board: "DAILY" (the default) or "ISRAEL". */
+  modeName?: string;
   total: number;
   result: ResultKind;
   /** The site's address without "https://", e.g. "yahliarbel1.github.io/scordle". */
@@ -104,7 +106,7 @@ export function fitDisplaySize(text: string, width: number, max: number): number
 
 /** Everything on the card, from back to front. */
 export function shareCardOps(input: CardInput): CardOp[] {
-  const { label, total, result, site, home, away, competition } = input;
+  const { label, total, result, site, home, away, competition, modeName = "DAILY" } = input;
   const ops: CardOp[] = [];
   const rect = (x: number, y: number, w: number, h: number, color: string) => ops.push({ type: "rect", x, y, w, h, color });
   const text = (t: Omit<Extract<CardOp, { type: "text" }>, "type">) => ops.push({ type: "text", ...t });
@@ -133,7 +135,7 @@ export function shareCardOps(input: CardInput): CardOp[] {
   // The LED board: the game's name and today's number, lit up.
   rect(INNER.left, 228, innerW, 48, COLORS.board);
   rect(INNER.left, 272, innerW, 4, COLORS.accent);
-  text({ text: `SCORDLE · DAILY ${label}`, x: mid, y: 264, font: "pixel", size: 26, color: COLORS.accent, align: "center" });
+  text({ text: `SCORDLE · ${modeName} ${label}`, x: mid, y: 264, font: "pixel", size: 26, color: COLORS.accent, align: "center" });
 
   // The logo, as on the home page: "SCOR" in white, "DLE" in the accent color.
   const logoSplit = mid + 30;
@@ -200,7 +202,9 @@ export function shareCardOps(input: CardInput): CardOp[] {
 }
 
 /** "scordle-3.png" for Daily Game #3 (the label starts with "#3"). */
-export function shareCardFileName(label: string): string {
+export function shareCardFileName(label: string, modeName = "DAILY"): string {
   const day = /#(\d+)/.exec(label)?.[1] ?? "result";
-  return `scordle-${day}.png`;
+  // "scordle-3.png" for the Daily Game, as before; "scordle-israel-3.png" otherwise.
+  const mode = modeName === "DAILY" ? "" : `${modeName.toLowerCase()}-`;
+  return `scordle-${mode}${day}.png`;
 }

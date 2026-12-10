@@ -10,8 +10,13 @@ const MS_PER_DAY = 24 * 60 * 60 * 1000;
  * The month is a word so no one misreads 11/27 vs 27/11.
  */
 export function dailyLabel(day: number, start: string = DAILY_START): string {
-  const date = new Date(Date.parse(`${start}T00:00:00Z`) + day * MS_PER_DAY);
-  return `#${day + 1} · ${MONTHS[date.getUTCMonth()]} ${date.getUTCDate()}`;
+  return `#${day + 1} · ${dateLabel(start, day)}`;
+}
+
+/** "DEC 20" for "2026-12-20" (plus `days` days, if given). */
+export function dateLabel(date: string, days = 0): string {
+  const d = new Date(Date.parse(`${date}T00:00:00Z`) + days * MS_PER_DAY);
+  return `${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}`;
 }
 
 /** 5h 12m 33s → "05:12:33". Negative times show as "00:00:00". */

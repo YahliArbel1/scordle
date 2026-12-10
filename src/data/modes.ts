@@ -11,6 +11,10 @@ export type ModeId = "daily" | "israel";
 
 export interface GameMode {
   id: ModeId;
+  /** Shown before the day's label: "Scordle #3 · NOV 29", "Scordle Israel #1 · DEC 20". */
+  title: string;
+  /** On the share card's LED board: "SCORDLE · DAILY #3 · NOV 29". */
+  cardName: string;
   /** The daily matches, in order (only `pool: "daily"` ones are played). */
   matches: Match[];
   /** The date of #1, "YYYY-MM-DD". */
@@ -18,6 +22,6 @@ export interface GameMode {
 }
 
 export const modes: Record<ModeId, GameMode> = {
-  daily: { id: "daily", matches, start: DAILY_START },
-  israel: { id: "israel", matches: israelMatches, start: ISRAEL_START },
+  daily: { id: "daily", title: "Scordle", cardName: "DAILY", matches, start: DAILY_START },
+  israel: { id: "israel", title: "Scordle Israel", cardName: "ISRAEL", matches: israelMatches, start: ISRAEL_START },
 };

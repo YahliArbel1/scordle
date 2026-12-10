@@ -1,14 +1,34 @@
+import { dateLabel } from "./dailyText";
 import { LegalNote, PixelIcon } from "./shared";
 
-interface HomePageProps {
-  /** Today's Daily Game label, e.g. "#1 · NOV 27". */
+interface ModeCardProps {
+  /** Today's label in this mode, e.g. "#1 · NOV 27". */
   label: string;
   /** true once today's guess is submitted: the button then opens the results. */
   played: boolean;
-  onPlayDaily: () => void;
+  onPlay: () => void;
 }
 
-export function HomePage({ label, played, onPlayDaily }: HomePageProps) {
+interface HomePageProps {
+  daily: ModeCardProps;
+  israel: ModeCardProps & {
+    /** false before the start date: the card says "Coming soon" and can't be pressed. */
+    started: boolean;
+    /** The start date, "2026-12-20". */
+    start: string;
+  };
+}
+
+/** "Kick off" or "See your results", with the arrow. */
+function Cta({ played }: { played: boolean }) {
+  return (
+    <span className="cta pixel">
+      {played ? "See your results" : "Kick off"} <PixelIcon name="play" />
+    </span>
+  );
+}
+
+export function HomePage({ daily, israel }: HomePageProps) {
   return (
     <main className="screen home">
       <header className="hero">
@@ -25,22 +45,31 @@ export function HomePage({ label, played, onPlayDaily }: HomePageProps) {
       </header>
 
       <div className="modes">
-        <button type="button" className="arcade-btn primary" onClick={onPlayDaily}>
+        <button type="button" className="arcade-btn primary" onClick={daily.onPlay}>
           <span className="tag live pixel">
-            <PixelIcon name="dot" /> Today {label}
+            <PixelIcon name="dot" /> Today {daily.label}
           </span>
           <span className="mode-title">Daily Game</span>
           <span className="mode-text">One match a day. Same for everyone.</span>
-          <span className="cta pixel">
-            {played ? "See your results" : "Kick off"} <PixelIcon name="play" />
-          </span>
+          <Cta played={daily.played} />
         </button>
 
-        <button type="button" className="arcade-btn secondary" disabled>
-          <span className="tag pixel">Coming soon</span>
-          <span className="mode-title">Quick Play</span>
-          <span className="mode-text">Random matches, as many as you like.</span>
-        </button>
+        {israel.started ? (
+          <button type="button" className="arcade-btn israel" onClick={israel.onPlay}>
+            <span className="tag live pixel">
+              <PixelIcon name="dot" /> Today {israel.label}
+            </span>
+            <span className="mode-title">Israeli Daily Game</span>
+            <span className="mode-text">Israeli football's biggest nights.</span>
+            <Cta played={israel.played} />
+          </button>
+        ) : (
+          <button type="button" className="arcade-btn israel" disabled>
+            <span className="tag pixel">Coming soon · {dateLabel(israel.start)}</span>
+            <span className="mode-title">Israeli Daily Game</span>
+            <span className="mode-text">Israeli football's biggest nights.</span>
+          </button>
+        )}
       </div>
 
       <LegalNote />

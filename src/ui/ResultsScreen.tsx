@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { competitions } from "../data/competitions";
+import { modes, type GameMode } from "../data/modes";
 import type { Match } from "../engine/types";
 import { NextDaily } from "./NextDaily";
 import { copyLink, saveCard, sendCard, shareCaption, type ShareOutcome, type ShareTarget } from "./share";
@@ -15,6 +16,8 @@ interface ResultsScreenProps {
   day: number;
   /** Today's Daily Game label, e.g. "#1 · NOV 27". */
   label: string;
+  /** Which mode this result is from (the Daily Game if left out). */
+  mode?: GameMode;
   onHome: () => void;
   /** Plays the match animation again from the start. */
   onReplay: () => void;
@@ -177,7 +180,7 @@ function downloadFile(file: File) {
  * and the Escape key) with the result card, Send (the image: the phone's
  * share menu, or copied on a computer), Save and Close.
  */
-function ShareSection({ match, label, view }: { match: Match; label: string; view: ResultsView }) {
+function ShareSection({ match, label, mode, view }: { match: Match; label: string; mode: GameMode; view: ResultsView }) {
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -187,6 +190,7 @@ function ShareSection({ match, label, view }: { match: Match; label: string; vie
   const competition = competitions[match.competitionId]?.name ?? match.competition;
   const card: CardInput = {
     label,
+    modeName: mode.cardName,
     total: view.total,
     result: view.result.kind,
     site,
@@ -217,7 +221,7 @@ function ShareSection({ match, label, view }: { match: Match; label: string; vie
   };
   // Where friends can play, e.g. https://yahliarbel1.github.io/scordle/
   const siteUrl = `${window.location.origin}${import.meta.env.BASE_URL}`;
-  const cardFile = async () => (canvas.current ? cardToFile(canvas.current, shareCardFileName(label)) : null);
+  const cardFile = async () => (canvas.current ? cardToFile(canvas.current, shareCardFileName(label, mode.cardName)) : null);
 
   const share = async () => {
     const file = await cardFile();
@@ -265,13 +269,15 @@ function ShareSection({ match, label, view }: { match: Match; label: string; vie
   );
 }
 
-export function ResultsScreen({ match, view, day, label, onHome, onReplay }: ResultsScreenProps) {
+export function ResultsScreen({ match, view, day, label, mode = modes.daily, onHome, onReplay }: ResultsScreenProps) {
   const { summary } = view;
   const shootout = shootoutText(match);
 
   return (
     <main className="screen results">
-      <p className="daily-label pixel">Scordle {label}</p>
+      <p className="daily-label pixel">
+        {mode.title} {label}
+      </p>
       <CompetitionBar match={match} />
 
       <p className="full-time pixel">{endLabel(match)}</p>
@@ -352,7 +358,7 @@ export function ResultsScreen({ match, view, day, label, onHome, onReplay }: Res
           came from, what to do now, then the goal-by-goal details. Share is the
           main action; Watch again sits next to it, smaller. */}
       <div className="results-actions">
-        <ShareSection match={match} label={label} view={view} />
+        <ShareSection match={match} label={label} mode={mode} view={view} />
         <button type="button" className="arcade-btn secondary replay-btn" onClick={onReplay}>
           <span className="mode-title">Watch again</span>
           <span className="mode-text">From kick-off</span>
@@ -378,7 +384,7 @@ export function ResultsScreen({ match, view, day, label, onHome, onReplay }: Res
       </div>
 
       {/* The end of the page: done for today, and when the next match comes. */}
-      <NextDaily day={day} />
+      <NextDaily day={day} start={mode.start} />
       <button type="button" className="arcade-btn secondary next-btn" onClick={onHome}>
         <span className="mode-title">Back to home</span>
       </button>
