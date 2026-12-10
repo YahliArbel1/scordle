@@ -52,6 +52,8 @@ export interface CardInput {
   competition: string;
   /** True if the player used the hint: the card says so, to keep comparisons fair. */
   hintUsed?: boolean;
+  /** A past day played from the archive: the footer doesn't say "today's match". */
+  past?: boolean;
 }
 
 const COLORS = {
@@ -193,7 +195,7 @@ export function shareCardOps(input: CardInput): CardOp[] {
   text({ text: badge.text, x: mid + 26, y: 988, font: "pixel", size: 30, color: badge.ink, align: "center" });
 
   // Where to play.
-  text({ text: `PLAY TODAY'S MATCH · ${site.toUpperCase()}`, x: mid, y: 1046, font: "pixel", size: 16, color: COLORS.muted, align: "center" });
+  text({ text: `${input.past ? "PLAY AT" : "PLAY TODAY'S MATCH ·"} ${site.toUpperCase()}`, x: mid, y: 1046, font: "pixel", size: 16, color: COLORS.muted, align: "center" });
 
   // Scanlines over everything inside the frame, like an old arcade screen.
   for (let y = INNER.top; y < INNER.bottom; y += 6) rect(INNER.left, y, innerW, 2, COLORS.scanline);

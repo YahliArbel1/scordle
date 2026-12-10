@@ -12,18 +12,31 @@ import { buildResults, type ResultsView } from "./results";
 import { ResultsScreen } from "./ResultsScreen";
 import { browserStorage, loadGuess, loadHintUsed, saveGuess, saveHintUsed } from "./savedGuess";
 import { ScoreGuessScreen } from "./ScoreGuessScreen";
+import type { ResultsContext } from "./ResultsScreen";
 import type { Today } from "./today";
 
 export type GameScreen = "intro" | "guess-score" | "guess-goals" | "animation" | "results";
 
 interface GameProps {
   mode: GameMode;
-  today: Today;
+  /** The day to play: today, or a past day from the archive. */
+  today: Omit<Today, "started">;
+  /**
+   * today   - today's game (the default)
+   * archive - a past day from the archive: saved like today's game
+   * replay  - playing a day again that was already played: nothing is saved
+   *           and the first result stays
+   */
+  context?: ResultsContext;
   /** When the game was loaded, for the hint's price (the match's age counts). */
   loadedAt: Date;
   /** false while the home page is showing: the game keeps its state but draws nothing. */
   active: boolean;
   onHome: () => void;
+  /** Opens the archive (on this mode's tab). */
+  onArchive: () => void;
+  /** Plays this day again as a replay (archive and replay results only). */
+  onPlayAgain?: () => void;
 }
 
 /**
@@ -31,11 +44,22 @@ interface GameProps {
  * results. Its guess and hint are saved under the mode's own keys
  * (savedGuess.ts), so the Daily Game and Israel mode never mix.
  */
-export function Game({ mode, today, loadedAt, active, onHome }: GameProps) {
+export function Game({
+  mode,
+  today,
+  context = "today",
+  loadedAt,
+  active,
+  onHome,
+  onArchive,
+  onPlayAgain,
+}: GameProps) {
   const { day, match, label } = today;
+  // A replay reads and writes nothing: the player's first result stays.
+  const storage = context === "replay" ? null : browserStorage();
   // Once submitted, the game opens the results instead of a new guess.
   const [results, setResults] = useState<ResultsView | null>(() => {
-    const saved = loadGuess(browserStorage(), day, match, mode.id);
+    const saved = loadGuess(storage, day, match, mode.id);
     return saved ? buildResults(match, saved) : null;
   });
   const [screen, setScreen] = useState<GameScreen>(results ? "results" : "intro");
@@ -58,12 +82,13 @@ export function Game({ mode, today, loadedAt, active, onHome }: GameProps) {
     if (active && screen !== "animation") window.scrollTo(0, 0);
   }, [active, screen]);
 
-  // The hint's price for today's match, from its difficulty (engine/difficulty.ts).
+  // The hint's price for this match, from its difficulty (engine/difficulty.ts).
   const todaysHintCost = hintCost(matchDifficulty(match, loadedAt));
   // The hint: revealed once, saved straight away so a reload can't undo its cost.
-  const [hintUsed, setHintUsed] = useState(() => loadHintUsed(browserStorage(), day, mode.id));
+  // (In a replay it starts closed and costs points in the replay only.)
+  const [hintUsed, setHintUsed] = useState(() => loadHintUsed(storage, day, mode.id));
   const revealHint = () => {
-    saveHintUsed(browserStorage(), day, mode.id);
+    saveHintUsed(storage, day, mode.id);
     setHintUsed(true);
   };
 
@@ -83,7 +108,7 @@ export function Game({ mode, today, loadedAt, active, onHome }: GameProps) {
     // The guess keeps the price the player was shown, so that is what they pay.
     const guess: Guess = { matchId: match.id, score, goals, ...(hintUsed && { hintCost: todaysHintCost }) };
     // If the browser blocks saving, the game still works; only a reload forgets the guess.
-    saveGuess(browserStorage(), day, guess, mode.id);
+    saveGuess(storage, day, guess, mode.id);
     setResults(buildResults(match, guess));
     // The match replay first, then the results (SPEC 4).
     setScreen("animation");
@@ -101,7 +126,10 @@ export function Game({ mode, today, loadedAt, active, onHome }: GameProps) {
         day={day}
         label={label}
         mode={mode}
+        context={context}
         onHome={onHome}
+        onArchive={onArchive}
+        onPlayAgain={onPlayAgain}
         onReplay={() => {
           setAnimationRun((n) => n + 1);
           setScreen("animation");

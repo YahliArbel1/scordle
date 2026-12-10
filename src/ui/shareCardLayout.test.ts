@@ -52,6 +52,11 @@ describe("shareCardOps", () => {
     ]);
   });
 
+  it("invites to the site, not to today's match, when the card is from a past day", () => {
+    const footer = texts(shareCardOps(input({ past: true }))).at(-1);
+    expect(footer).toBe(`PLAY AT ${SITE.toUpperCase()}`);
+  });
+
   it("says HINT USED (with a bulb) only when the hint was used", () => {
     expect(texts(shareCardOps(input({ hintUsed: true })))).toContain("HINT USED");
     expect(texts(shareCardOps(input()))).not.toContain("HINT USED");

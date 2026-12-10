@@ -9,6 +9,13 @@ import { shareCardFileName, type CardInput } from "./shareCardLayout";
 import { endLabel, scoringRules, shootoutText, type FieldResult, type GoalCard, type ResultsView, type TeamResults } from "./results";
 import { colorVars, CompetitionBar, LegalNote, PixelIcon } from "./shared";
 
+/**
+ * Where the result comes from: today's game, a past day played from the
+ * archive (saved, can be shared), or a replay of a day already played (not
+ * saved, can't be shared: the player knew the answers).
+ */
+export type ResultsContext = "today" | "archive" | "replay";
+
 interface ResultsScreenProps {
   match: Match;
   view: ResultsView;
@@ -18,7 +25,12 @@ interface ResultsScreenProps {
   label: string;
   /** Which mode this result is from (the Daily Game if left out). */
   mode?: GameMode;
+  context?: ResultsContext;
   onHome: () => void;
+  /** Opens the archive on this mode's tab. */
+  onArchive?: () => void;
+  /** Plays this day again as a replay (shown for archive and replay results). */
+  onPlayAgain?: () => void;
   /** Plays the match animation again from the start. */
   onReplay: () => void;
 }
@@ -180,7 +192,20 @@ function downloadFile(file: File) {
  * and the Escape key) with the result card, Send (the image: the phone's
  * share menu, or copied on a computer), Save and Close.
  */
-function ShareSection({ match, label, mode, view }: { match: Match; label: string; mode: GameMode; view: ResultsView }) {
+function ShareSection({
+  match,
+  label,
+  mode,
+  view,
+  past,
+}: {
+  match: Match;
+  label: string;
+  mode: GameMode;
+  view: ResultsView;
+  /** A past day from the archive: the card doesn't say "today's match". */
+  past: boolean;
+}) {
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -198,6 +223,7 @@ function ShareSection({ match, label, mode, view }: { match: Match; label: strin
     away: match.awayTeam,
     competition: `${competition} · ${match.date.slice(0, 4)}`.toUpperCase(),
     hintUsed: view.summary.hint !== 0,
+    past,
   };
 
   const show = () => {
@@ -269,7 +295,18 @@ function ShareSection({ match, label, mode, view }: { match: Match; label: strin
   );
 }
 
-export function ResultsScreen({ match, view, day, label, mode = modes.daily, onHome, onReplay }: ResultsScreenProps) {
+export function ResultsScreen({
+  match,
+  view,
+  day,
+  label,
+  mode = modes.daily,
+  context = "today",
+  onHome,
+  onArchive,
+  onPlayAgain,
+  onReplay,
+}: ResultsScreenProps) {
   const { summary } = view;
   const shootout = shootoutText(match);
 
@@ -277,6 +314,7 @@ export function ResultsScreen({ match, view, day, label, mode = modes.daily, onH
     <main className="screen results">
       <p className="daily-label pixel">
         {mode.title} {label}
+        {context === "replay" && <span className="replay-tag"> · Replay</span>}
       </p>
       <CompetitionBar match={match} />
 
@@ -357,8 +395,11 @@ export function ResultsScreen({ match, view, day, label, mode = modes.daily, onH
       {/* The page reads top to bottom: the result, your points and where they
           came from, what to do now, then the goal-by-goal details. Share is the
           main action; Watch again sits next to it, smaller. */}
-      <div className="results-actions">
-        <ShareSection match={match} label={label} mode={mode} view={view} />
+      {/* A replay can't be shared: the player knew the answers. */}
+      <div className={context === "replay" ? "results-actions no-share" : "results-actions"}>
+        {context !== "replay" && (
+          <ShareSection match={match} label={label} mode={mode} view={view} past={context === "archive"} />
+        )}
         <button type="button" className="arcade-btn secondary replay-btn" onClick={onReplay}>
           <span className="mode-title">Watch again</span>
           <span className="mode-text">From kick-off</span>
@@ -383,11 +424,32 @@ export function ResultsScreen({ match, view, day, label, mode = modes.daily, onH
         ))}
       </div>
 
-      {/* The end of the page: done for today, and when the next match comes. */}
-      <NextDaily day={day} start={mode.start} />
-      <button type="button" className="arcade-btn secondary next-btn" onClick={onHome}>
-        <span className="mode-title">Back to home</span>
-      </button>
+      {context === "today" ? (
+        <>
+          {/* The end of the page: done for today, when the next match comes, and more to play. */}
+          <NextDaily day={day} start={mode.start} />
+          {onArchive && (
+            <button type="button" className="archive-link pixel" onClick={onArchive}>
+              <PixelIcon name="play" /> Play past days
+            </button>
+          )}
+          <button type="button" className="arcade-btn secondary next-btn" onClick={onHome}>
+            <span className="mode-title">Back to home</span>
+          </button>
+        </>
+      ) : (
+        <div className="archive-actions">
+          {onPlayAgain && (
+            <button type="button" className="arcade-btn secondary" onClick={onPlayAgain}>
+              <span className="mode-title">Play again</span>
+              <span className="mode-text">Your first score stays</span>
+            </button>
+          )}
+          <button type="button" className="arcade-btn secondary" onClick={onArchive}>
+            <span className="mode-title">Back to archive</span>
+          </button>
+        </div>
+      )}
 
       <LegalNote />
     </main>

@@ -17,6 +17,8 @@ interface HomePageProps {
     /** The start date, "2026-12-20". */
     start: string;
   };
+  /** Opens the archive: every past day of both games. */
+  onArchive: () => void;
 }
 
 /** "Kick off" or "See your results", with the arrow. */
@@ -28,7 +30,7 @@ function Cta({ played }: { played: boolean }) {
   );
 }
 
-export function HomePage({ daily, israel }: HomePageProps) {
+export function HomePage({ daily, israel, onArchive }: HomePageProps) {
   return (
     <main className="screen home">
       <header className="hero">
@@ -71,6 +73,10 @@ export function HomePage({ daily, israel }: HomePageProps) {
           </button>
         )}
       </div>
+
+      <button type="button" className="archive-link pixel" onClick={onArchive}>
+        <PixelIcon name="play" /> Archive · play past days
+      </button>
 
       <LegalNote />
     </main>
