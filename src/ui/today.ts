@@ -21,11 +21,13 @@ export interface Today {
  * `npm run dev` only) picks a day directly, even before the start, for testing.
  */
 export function todayIn(mode: GameMode, now: Date, devDay: number | null = null): Today {
-  const day = devDay ?? getDayNumber(now, mode.start);
   return {
     started: devDay !== null || hasStarted(now, mode.start),
-    day,
-    match: dailyMatchForDay(mode.matches, day),
-    label: dailyLabel(day, mode.start),
+    ...dayIn(mode, devDay ?? getDayNumber(now, mode.start)),
   };
+}
+
+/** Any day of `mode` (0 = its #1): the match and its label. Used by the archive. */
+export function dayIn(mode: GameMode, day: number): Omit<Today, "started"> {
+  return { day, match: dailyMatchForDay(mode.matches, day), label: dailyLabel(day, mode.start) };
 }

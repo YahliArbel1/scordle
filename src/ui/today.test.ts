@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { modes } from "../data/modes";
-import { todayIn } from "./today";
+import { dayIn, todayIn } from "./today";
 
 // new Date(year, monthIndex, day, hour): the computer's local time; 11 = December.
 describe("todayIn", () => {
@@ -26,5 +26,11 @@ describe("todayIn", () => {
     const today = todayIn(modes.israel, new Date(2026, 11, 10, 12), 4);
     expect(today).toMatchObject({ started: true, day: 4, label: "#5 · DEC 24" });
     expect(today.match).toBe(modes.israel.matches[4]);
+  });
+});
+
+describe("dayIn", () => {
+  it("gives any day's match and label", () => {
+    expect(dayIn(modes.israel, 0)).toEqual({ day: 0, match: modes.israel.matches[0], label: "#1 · DEC 20" });
   });
 });
