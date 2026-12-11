@@ -106,7 +106,6 @@ export interface DifficultyRating {
 
 export interface Match {
   id: string;
-  pool: "daily" | "quick";
   /** Key into the competitions list (src/data/competitions.ts), e.g. "ucl". */
   competitionId: string;
   /** Display name for this match, including the stage, e.g. "UEFA Champions League — Final". */

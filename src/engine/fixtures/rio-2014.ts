@@ -19,7 +19,6 @@ import type { Match } from "../types";
 
 export const rio2014: Match = {
   id: "2014-07-13-wc-final-ger-arg",
-  pool: "daily",
   competitionId: "wc",
   competition: "FIFA World Cup — Final",
   date: "2014-07-13",

@@ -30,7 +30,6 @@ import type { Match } from "../types";
 
 export const manchester2012: Match = {
   id: "2012-05-13-pl-final-day-mci-qpr",
-  pool: "daily",
   competitionId: "pl",
   competition: "Premier League — Final day",
   date: "2012-05-13",

@@ -27,7 +27,6 @@ import type { Match } from "../../types";
 
 export const haifa2015Che: Match = {
   id: "2015-11-24-ucl-group-mta-che",
-  pool: "daily",
   competitionId: "ucl",
   competition: "UEFA Champions League — Group G",
   date: "2015-11-24",

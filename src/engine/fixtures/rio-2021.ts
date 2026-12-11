@@ -27,7 +27,6 @@ import type { Match } from "../types";
 
 export const rio2021: Match = {
   id: "2021-07-10-copa-final-arg-bra",
-  pool: "daily",
   competitionId: "copa",
   competition: "Copa América — Final",
   date: "2021-07-10",

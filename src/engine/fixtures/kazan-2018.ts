@@ -27,7 +27,6 @@ import type { Match } from "../types";
 
 export const kazan2018: Match = {
   id: "2018-06-30-wc-r16-fra-arg",
-  pool: "daily",
   competitionId: "wc",
   competition: "FIFA World Cup — Round of 16",
   date: "2018-06-30",

@@ -27,7 +27,6 @@ import type { Match } from "../../types";
 
 export const backaTopola2026Isr: Match = {
   id: "2026-10-04-unl-group-irl-isr",
-  pool: "daily",
   competitionId: "unl",
   competition: "UEFA Nations League — League B, Group 3",
   date: "2026-10-04",

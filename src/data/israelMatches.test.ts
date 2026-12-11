@@ -27,10 +27,6 @@ describe("Israel mode data", () => {
     },
   );
 
-  it("are all daily matches (the daily pick skips other pools)", () => {
-    expect(israelMatches.every((m) => m.pool === "daily")).toBe(true);
-  });
-
   it("starts on a real date", () => {
     expect(ISRAEL_START).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(new Date(`${ISRAEL_START}T00:00:00Z`).toISOString().startsWith(ISRAEL_START)).toBe(true);

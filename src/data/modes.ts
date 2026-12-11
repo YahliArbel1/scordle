@@ -15,7 +15,7 @@ export interface GameMode {
   title: string;
   /** On the share card's LED board: "SCORDLE · DAILY #3 · NOV 29". */
   cardName: string;
-  /** The daily matches, in order (only `pool: "daily"` ones are played). */
+  /** The mode's matches, in order: one per day. */
   matches: Match[];
   /** The date of #1, "YYYY-MM-DD". */
   start: string;

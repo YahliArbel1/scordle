@@ -32,7 +32,6 @@ import type { Match } from "../../types";
 
 export const debrecen2025Nor: Match = {
   id: "2025-03-25-wcq-group-isr-nor",
-  pool: "daily",
   competitionId: "wcq",
   competition: "FIFA World Cup qualification — UEFA Group I",
   date: "2025-03-25",

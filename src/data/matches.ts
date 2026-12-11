@@ -35,10 +35,9 @@ import { salvador2014 } from "../engine/fixtures/salvador-2014";
 import type { Match } from "../engine/types";
 
 /**
- * Every match in the game. Each match's `pool` ("daily" or "quick") decides
- * which mode it appears in, so a match is never in both.
+ * The Daily Game's matches (the Israel mode has its own list, israelMatches.ts).
  *
- * The Daily Game goes through the daily matches in this order, one per day
+ * The Daily Game goes through these matches in this order, one per day
  * (src/engine/daily.ts). Add new daily matches ONLY AT THE END: inserting one
  * earlier would change which match every later day gets.
  *

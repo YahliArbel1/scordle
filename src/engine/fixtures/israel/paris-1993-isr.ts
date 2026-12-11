@@ -37,7 +37,6 @@ import type { Match } from "../../types";
 
 export const paris1993Isr: Match = {
   id: "1993-10-13-wcq-group-fra-isr",
-  pool: "daily",
   competitionId: "wcq",
   competition: "FIFA World Cup qualification — UEFA Group 6",
   date: "1993-10-13",

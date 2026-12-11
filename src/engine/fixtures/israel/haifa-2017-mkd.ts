@@ -47,7 +47,6 @@ import type { Match } from "../../types";
 
 export const haifa2017Mkd: Match = {
   id: "2017-09-02-wcq-group-isr-mkd",
-  pool: "daily",
   competitionId: "wcq",
   competition: "FIFA World Cup qualification — UEFA Group G",
   date: "2017-09-02",

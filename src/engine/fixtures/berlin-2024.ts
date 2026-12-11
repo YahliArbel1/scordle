@@ -20,7 +20,6 @@ import type { Match } from "../types";
 
 export const berlin2024: Match = {
   id: "2024-07-14-euro-final-esp-eng",
-  pool: "daily",
   competitionId: "euro",
   competition: "UEFA European Championship — Final",
   date: "2024-07-14",

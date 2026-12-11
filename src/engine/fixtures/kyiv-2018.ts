@@ -21,7 +21,6 @@ import type { Match } from "../types";
 
 export const kyiv2018: Match = {
   id: "2018-05-26-ucl-final-rma-liv",
-  pool: "daily",
   competitionId: "ucl",
   competition: "UEFA Champions League — Final",
   date: "2018-05-26",

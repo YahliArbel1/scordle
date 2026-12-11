@@ -45,7 +45,6 @@ import type { Match } from "../../types";
 
 export const nicosia2002Mun: Match = {
   id: "2002-10-29-ucl-group-hai-mun",
-  pool: "daily",
   competitionId: "ucl",
   competition: "UEFA Champions League — Group F",
   date: "2002-10-29",

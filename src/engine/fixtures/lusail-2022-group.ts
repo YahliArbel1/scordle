@@ -24,7 +24,6 @@ import type { Match } from "../types";
 
 export const lusail2022Group: Match = {
   id: "2022-11-22-wc-group-arg-ksa",
-  pool: "daily",
   competitionId: "wc",
   competition: "FIFA World Cup — Group stage",
   date: "2022-11-22",

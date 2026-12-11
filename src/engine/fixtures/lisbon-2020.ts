@@ -28,7 +28,6 @@ import type { Match } from "../types";
 
 export const lisbon2020: Match = {
   id: "2020-08-14-ucl-qf-bar-bay",
-  pool: "daily",
   competitionId: "ucl",
   competition: "UEFA Champions League — Quarter-final",
   date: "2020-08-14",

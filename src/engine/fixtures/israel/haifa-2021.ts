@@ -41,7 +41,6 @@ import type { Match } from "../../types";
 
 export const haifa2021: Match = {
   id: "2021-09-04-wcq-group-isr-aut",
-  pool: "daily",
   competitionId: "wcq",
   competition: "FIFA World Cup qualification — UEFA Group F",
   date: "2021-09-04",

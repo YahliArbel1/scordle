@@ -43,7 +43,6 @@ import type { Match } from "../../types";
 
 export const belgrade2022Rsb: Match = {
   id: "2022-08-23-ucl-playoff-rsb-hai",
-  pool: "daily",
   competitionId: "ucl",
   competition: "UEFA Champions League — Play-off round, second leg",
   date: "2022-08-23",

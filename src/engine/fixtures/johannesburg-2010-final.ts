@@ -17,7 +17,6 @@ import type { Match } from "../types";
 
 export const johannesburg2010Final: Match = {
   id: "2010-07-11-wc-final-ned-esp",
-  pool: "daily",
   competitionId: "wc",
   competition: "FIFA World Cup — Final",
   date: "2010-07-11",

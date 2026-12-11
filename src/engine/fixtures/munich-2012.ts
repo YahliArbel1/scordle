@@ -19,7 +19,6 @@ import type { Match } from "../types";
 
 export const munich2012: Match = {
   id: "2012-05-19-ucl-final-bay-che",
-  pool: "daily",
   competitionId: "ucl",
   competition: "UEFA Champions League — Final",
   date: "2012-05-19",

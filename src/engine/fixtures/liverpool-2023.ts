@@ -19,7 +19,6 @@ import type { Match } from "../types";
 
 export const liverpool2023: Match = {
   id: "2023-03-05-pl-liv-mun",
-  pool: "daily",
   competitionId: "pl",
   competition: "Premier League",
   date: "2023-03-05",

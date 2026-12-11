@@ -48,7 +48,6 @@ import type { Match } from "../../types";
 
 export const paris2022Mhf: Match = {
   id: "2022-10-25-ucl-group-psg-hai",
-  pool: "daily",
   competitionId: "ucl",
   competition: "UEFA Champions League — Group H",
   date: "2022-10-25",
