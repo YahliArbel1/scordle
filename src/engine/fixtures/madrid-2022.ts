@@ -22,7 +22,6 @@ import type { Match } from "../types";
 
 export const madrid2022: Match = {
   id: "2022-05-04-ucl-sf-rma-mci",
-  pool: "daily",
   competitionId: "ucl",
   competition: "UEFA Champions League — Semi-final, second leg",
   date: "2022-05-04",

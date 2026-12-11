@@ -29,7 +29,6 @@ import type { Match } from "../../types";
 
 export const debrecen2026Irl: Match = {
   id: "2026-09-27-unl-group-isr-irl",
-  pool: "daily",
   competitionId: "unl",
   competition: "UEFA Nations League — League B, Group 3",
   date: "2026-09-27",

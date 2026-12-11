@@ -47,7 +47,6 @@ import type { Match } from "../../types";
 
 export const telAviv2026: Match = {
   id: "2026-01-26-ligat-haal-r20-mta-hta",
-  pool: "daily",
   competitionId: "ligat-haal",
   competition: "Israeli Premier League — Round 20",
   date: "2026-01-26",

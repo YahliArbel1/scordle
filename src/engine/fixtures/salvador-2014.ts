@@ -27,7 +27,6 @@ import type { Match } from "../types";
 
 export const salvador2014: Match = {
   id: "2014-06-13-wc-group-esp-ned",
-  pool: "daily",
   competitionId: "wc",
   competition: "FIFA World Cup — Group stage",
   date: "2014-06-13",

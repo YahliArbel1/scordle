@@ -34,7 +34,6 @@ import type { Match } from "../types";
 
 export const moscow2018: Match = {
   id: "2018-07-15-wc-final-fra-cro",
-  pool: "daily",
   competitionId: "wc",
   competition: "FIFA World Cup — Final",
   date: "2018-07-15",

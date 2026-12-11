@@ -28,7 +28,6 @@ import type { Match } from "../../types";
 
 export const haifa2022Juv: Match = {
   id: "2022-10-11-ucl-group-hai-juv",
-  pool: "daily",
   competitionId: "ucl",
   competition: "UEFA Champions League — Group H",
   date: "2022-10-11",

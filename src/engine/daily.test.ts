@@ -17,8 +17,8 @@ import type { Match } from "./types";
 // computer: your PC (Israel) and GitHub's CI machine (UTC) alike.
 // Note: monthIndex starts at 0, so 10 is November.
 
-// Copies of a real match with different ids and pools, enough to test the order.
-const make = (id: string, pool: Match["pool"] = "daily"): Match => ({ ...istanbul2005, id, pool });
+// Copies of a real match with different ids, enough to test the order.
+const make = (id: string): Match => ({ ...istanbul2005, id });
 const a = make("a");
 const b = make("b");
 const c = make("c");
@@ -88,7 +88,7 @@ describe("getDayNumber", () => {
 describe("getDailyMatch", () => {
   const on = (month: number, day: number) => new Date(2026, month, day, 12, 0);
 
-  it("goes through the daily pool in list order", () => {
+  it("goes through the list in order", () => {
     const list = [a, b, c];
     expect(getDailyMatch(list, on(10, 27), START).id).toBe("a");
     expect(getDailyMatch(list, on(10, 28), START).id).toBe("b");
@@ -101,12 +101,6 @@ describe("getDailyMatch", () => {
     expect(getDailyMatch(list, on(11, 1), START).id).toBe("b");
   });
 
-  it("skips Quick Play matches", () => {
-    const list = [a, make("q", "quick"), b];
-    expect(getDailyMatch(list, on(10, 27), START).id).toBe("a");
-    expect(getDailyMatch(list, on(10, 28), START).id).toBe("b");
-  });
-
   it("is the same match all day long", () => {
     const list = [a, b];
     expect(getDailyMatch(list, new Date(2026, 10, 27, 0, 0), START).id).toBe("a");
@@ -114,9 +108,7 @@ describe("getDailyMatch", () => {
   });
 
   it("fails clearly when there are no daily matches", () => {
-    expect(() => getDailyMatch([make("q", "quick")], on(10, 27), START)).toThrow(
-      /No daily matches/,
-    );
+    expect(() => getDailyMatch([], on(10, 27), START)).toThrow(/No daily matches/);
   });
 });
 
@@ -137,8 +129,8 @@ describe("timeUntilNextDaily", () => {
 });
 
 describe("dailyMatchForDay", () => {
-  it("goes through the daily pool in order and wraps around", () => {
-    const list = [a, make("q", "quick"), b, c];
+  it("goes through the list in order and wraps around", () => {
+    const list = [a, b, c];
     expect([0, 1, 2, 3, 4].map((day) => dailyMatchForDay(list, day).id)).toEqual(["a", "b", "c", "a", "b"]);
   });
 

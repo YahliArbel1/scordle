@@ -40,7 +40,6 @@ import type { Match } from "../../types";
 
 export const milan2016Hbs: Match = {
   id: "2016-09-15-uel-group-int-hbs",
-  pool: "daily",
   competitionId: "uel",
   competition: "UEFA Europa League — Group K",
   date: "2016-09-15",

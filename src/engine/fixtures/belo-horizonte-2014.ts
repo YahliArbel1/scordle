@@ -12,7 +12,6 @@ import type { Match } from "../types";
 
 export const beloHorizonte2014: Match = {
   id: "2014-07-08-wc-sf-bra-ger",
-  pool: "daily",
   competitionId: "wc",
   competition: "FIFA World Cup — Semi-final",
   date: "2014-07-08",

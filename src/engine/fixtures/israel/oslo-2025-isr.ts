@@ -35,7 +35,6 @@ import type { Match } from "../../types";
 
 export const oslo2025Isr: Match = {
   id: "2025-10-11-wcq-group-nor-isr",
-  pool: "daily",
   competitionId: "wcq",
   competition: "FIFA World Cup qualification — UEFA Group I",
   date: "2025-10-11",

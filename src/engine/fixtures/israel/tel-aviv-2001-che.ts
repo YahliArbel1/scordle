@@ -45,7 +45,6 @@ import type { Match } from "../../types";
 
 export const telAviv2001Che: Match = {
   id: "2001-10-18-uefa-cup-r2-hta-che",
-  pool: "daily",
   competitionId: "uefa-cup",
   competition: "UEFA Cup — Second round, first leg",
   date: "2001-10-18",

@@ -20,7 +20,6 @@ import type { Match } from "../types";
 
 export const munich2024: Match = {
   id: "2024-07-09-euro-sf-esp-fra",
-  pool: "daily",
   competitionId: "euro",
   competition: "UEFA European Championship — Semi-final",
   date: "2024-07-09",

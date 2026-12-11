@@ -18,7 +18,6 @@ import type { Match } from "../types";
 
 export const saintDenis2016: Match = {
   id: "2016-07-10-euro-final-por-fra",
-  pool: "daily",
   competitionId: "euro",
   competition: "UEFA European Championship — Final",
   date: "2016-07-10",

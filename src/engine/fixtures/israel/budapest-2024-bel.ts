@@ -37,7 +37,6 @@ import type { Match } from "../../types";
 
 export const budapest2024Bel: Match = {
   id: "2024-11-17-unl-group-isr-bel",
-  pool: "daily",
   competitionId: "unl",
   competition: "UEFA Nations League — League A, Group 2",
   date: "2024-11-17",

@@ -35,7 +35,7 @@ describe("daily order", () => {
   ];
 
   it("never moves a day that was already played", () => {
-    const daily = matches.filter((m) => m.pool === "daily").map((m) => m.id);
+    const daily = matches.map((m) => m.id);
     expect(daily.slice(0, PLAYED.length)).toEqual(PLAYED);
   });
 });

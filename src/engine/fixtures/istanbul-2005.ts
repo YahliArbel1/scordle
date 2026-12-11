@@ -4,7 +4,6 @@ import type { Guess, Match } from "../types";
 
 export const istanbul2005: Match = {
   id: "2005-05-25-ucl-final-acm-liv",
-  pool: "daily",
   competitionId: "ucl",
   competition: "UEFA Champions League — Final",
   date: "2005-05-25",

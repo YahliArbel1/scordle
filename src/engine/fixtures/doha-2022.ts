@@ -22,7 +22,6 @@ import type { Match } from "../types";
 
 export const doha2022: Match = {
   id: "2022-12-10-wc-qf-mar-por",
-  pool: "daily",
   competitionId: "wc",
   competition: "FIFA World Cup — Quarter-final",
   date: "2022-12-10",

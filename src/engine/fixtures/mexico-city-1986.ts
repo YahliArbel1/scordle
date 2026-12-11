@@ -17,7 +17,6 @@ import type { Match } from "../types";
 
 export const mexicoCity1986: Match = {
   id: "1986-06-22-wc-qf-arg-eng",
-  pool: "daily",
   competitionId: "wc",
   competition: "FIFA World Cup — Quarter-final",
   date: "1986-06-22",

@@ -282,7 +282,6 @@ same comments style. Rules (all checked by `src/data/validateMatch.ts`):
 - **Colors**: the club's/nation's primary and secondary colors as `#rrggbb`.
 - **competitionId**: a key in `src/data/competitions.ts`. If the competition is
   new, add it there (id, name, colors).
-- **pool**: `"daily"` unless the user says Quick Play.
 - **Add the match to the END of the list** in `src/data/matches.ts`, never in the
   middle (the daily match is picked by position, SPEC 2.1).
 

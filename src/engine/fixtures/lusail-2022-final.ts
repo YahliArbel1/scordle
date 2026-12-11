@@ -29,7 +29,6 @@ import type { Match } from "../types";
 
 export const lusail2022Final: Match = {
   id: "2022-12-18-wc-final-arg-fra",
-  pool: "daily",
   competitionId: "wc",
   competition: "FIFA World Cup — Final",
   date: "2022-12-18",

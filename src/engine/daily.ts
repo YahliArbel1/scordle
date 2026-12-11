@@ -7,7 +7,7 @@
 // We count calendar dates, never hours: on a daylight-saving change a day has
 // 23 or 25 hours, but 27/11 to 28/11 is always exactly one day.
 //
-// The match of the day is chosen by its place in the daily pool, so new daily
+// The match of the day is chosen by its place in the mode's list, so new
 // matches must only be ADDED AT THE END of the list. Inserting one in the
 // middle would shift every later day to a different match.
 
@@ -51,7 +51,7 @@ export function hasStarted(now: Date, start: string = DAILY_START): boolean {
 }
 
 /**
- * Today's match from the daily pool. After the last match it starts over
+ * Today's match from the mode's list. After the last match it starts over
  * from the first (wrap-around).
  */
 export function getDailyMatch(matches: Match[], now: Date, start: string = DAILY_START): Match {
@@ -60,11 +60,10 @@ export function getDailyMatch(matches: Match[], now: Date, start: string = DAILY
 
 /** The match of day `day` (0 = the first Daily Game), with the same wrap-around. */
 export function dailyMatchForDay(matches: Match[], day: number): Match {
-  const pool = matches.filter((m) => m.pool === "daily");
-  const match = pool[day % pool.length];
-  // Only happens when the pool is empty (any index into an empty list).
+  const match = matches[day % matches.length];
+  // Only happens when the list is empty (any index into an empty list).
   if (!match) {
-    throw new Error("No daily matches: add at least one match with pool: \"daily\".");
+    throw new Error("No daily matches: add at least one match to the mode's list.");
   }
   return match;
 }
