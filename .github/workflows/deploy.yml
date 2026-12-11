@@ -42,6 +42,11 @@ jobs:
       - name: Typecheck and build the site into dist/
         run: npm run build
 
+      # A build without the analytics settings (any build outside this deploy)
+      # must hold no analytics code, address or key (src/analytics.ts).
+      - name: Check the build has no analytics
+        run: node scripts/check-no-analytics.mjs dist
+
       - name: Hand dist/ over to the deploy job
         if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v5

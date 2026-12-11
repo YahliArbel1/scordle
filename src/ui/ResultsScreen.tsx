@@ -8,6 +8,7 @@ import { cardToFile, ShareCard } from "./ShareCard";
 import { shareCardFileName, type CardInput } from "./shareCardLayout";
 import { endLabel, scoringRules, shootoutText, type FieldResult, type GoalCard, type ResultsView, type TeamResults } from "./results";
 import { colorVars, CompetitionBar, LegalNote, PixelIcon } from "./shared";
+import { track } from "../analytics";
 
 /**
  * Where the result comes from: today's game, a past day played from the
@@ -194,12 +195,15 @@ function downloadFile(file: File) {
  */
 function ShareSection({
   match,
+  day,
   label,
   mode,
   view,
   past,
 }: {
   match: Match;
+  /** The day (0 = #1), for analytics. */
+  day: number;
   label: string;
   mode: GameMode;
   view: ResultsView;
@@ -249,13 +253,21 @@ function ShareSection({
   const siteUrl = `${window.location.origin}${import.meta.env.BASE_URL}`;
   const cardFile = async () => (canvas.current ? cardToFile(canvas.current, shareCardFileName(label, mode.cardName)) : null);
 
+  // Analytics (src/analytics.ts): which button was used; never a replay (no Share there).
+  const report = (how: "send" | "save" | "link") => track({ name: "share", mode: mode.id, number: day + 1, how });
+
   const share = async () => {
+    report("send");
     const file = await cardFile();
     // A clickable link to the site goes with the image as its caption.
     setMessage(SHARE_MESSAGE[file ? await sendCard(file, shareCaption(siteUrl), target()) : "failed"]);
   };
-  const copySiteLink = async () => setMessage(SHARE_MESSAGE[await copyLink(siteUrl, target())]);
+  const copySiteLink = async () => {
+    report("link");
+    setMessage(SHARE_MESSAGE[await copyLink(siteUrl, target())]);
+  };
   const save = async () => {
+    report("save");
     const file = await cardFile();
     setMessage(SHARE_MESSAGE[file ? saveCard(file, target()) : "failed"]);
   };
@@ -398,7 +410,7 @@ export function ResultsScreen({
       {/* A replay can't be shared: the player knew the answers. */}
       <div className={context === "replay" ? "results-actions no-share" : "results-actions"}>
         {context !== "replay" && (
-          <ShareSection match={match} label={label} mode={mode} view={view} past={context === "archive"} />
+          <ShareSection match={match} day={day} label={label} mode={mode} view={view} past={context === "archive"} />
         )}
         <button type="button" className="arcade-btn secondary replay-btn" onClick={onReplay}>
           <span className="mode-title">Watch again</span>
