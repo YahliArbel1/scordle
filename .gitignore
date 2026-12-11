@@ -3,6 +3,8 @@ dist/
 coverage/
 # Output of `npm run screenshots`
 screenshots/
+# Screenshots Claude saves for the user to review (kept apart: `npm run screenshots` empties screenshots/)
+screenshots-review/
 
 # Installed agent skills (reinstall from skills-lock.json)
 .agents/
