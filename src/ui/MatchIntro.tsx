@@ -37,20 +37,23 @@ export function MatchIntro({ match, onBack, onStart }: MatchIntroProps) {
         <TeamBox team={match.awayTeam} side="Away" />
       </div>
 
-      <dl className="lower-third">
-        <div>
-          <dt className="pixel">Date</dt>
-          <dd>{dateFormat.format(new Date(match.date))}</dd>
-        </div>
-        <div>
-          <dt className="pixel">Stadium</dt>
-          <dd>{match.venue}</dd>
-        </div>
-      </dl>
+      {/* Date + stadium and Start: stacked on phones, side by side on a short laptop. */}
+      <div className="intro-actions">
+        <dl className="lower-third">
+          <div>
+            <dt className="pixel">Date</dt>
+            <dd>{dateFormat.format(new Date(match.date))}</dd>
+          </div>
+          <div>
+            <dt className="pixel">Stadium</dt>
+            <dd>{match.venue}</dd>
+          </div>
+        </dl>
 
-      <button type="button" className="arcade-btn primary start-btn" onClick={onStart}>
-        <span className="mode-title">Start guessing ▸</span>
-      </button>
+        <button type="button" className="arcade-btn primary start-btn" onClick={onStart}>
+          <span className="mode-title">Start guessing ▸</span>
+        </button>
+      </div>
     </main>
   );
 }
