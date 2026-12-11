@@ -14,6 +14,7 @@ import { browserStorage, loadGuess, loadHintUsed, saveGuess, saveHintUsed } from
 import { ScoreGuessScreen } from "./ScoreGuessScreen";
 import type { ResultsContext } from "./ResultsScreen";
 import type { Today } from "./today";
+import { track } from "../analytics";
 
 export type GameScreen = "intro" | "guess-score" | "guess-goals" | "animation" | "results";
 
@@ -104,12 +105,22 @@ export function Game({
     <HintBox hint={match.hint} cost={todaysHintCost} used={hintUsed} onReveal={revealHint} />
   ) : undefined;
 
+  // Analytics (src/analytics.ts): first plays only; a replay reports nothing.
+  const number = day + 1;
+  const past = context === "archive";
+  const start = () => {
+    if (context !== "replay") track({ name: "start", mode: mode.id, number, past });
+    setScreen("guess-score");
+  };
+
   const submit = () => {
     // The guess keeps the price the player was shown, so that is what they pay.
     const guess: Guess = { matchId: match.id, score, goals, ...(hintUsed && { hintCost: todaysHintCost }) };
     // If the browser blocks saving, the game still works; only a reload forgets the guess.
     saveGuess(storage, day, guess, mode.id);
-    setResults(buildResults(match, guess));
+    const view = buildResults(match, guess);
+    if (context !== "replay") track({ name: "finish", mode: mode.id, number, past, points: view.total, hintUsed });
+    setResults(view);
     // The match replay first, then the results (SPEC 4).
     setScreen("animation");
   };
@@ -162,5 +173,5 @@ export function Game({
       />
     );
   }
-  return <MatchIntro match={match} onBack={onHome} onStart={() => setScreen("guess-score")} />;
+  return <MatchIntro match={match} onBack={onHome} onStart={start} />;
 }
