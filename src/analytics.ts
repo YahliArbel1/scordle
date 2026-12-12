@@ -74,6 +74,11 @@ const postJson: Send = (url, body) =>
 const URL_SETTING = import.meta.env.VITE_ANALYTICS_URL;
 const KEY_SETTING = import.meta.env.VITE_ANALYTICS_KEY;
 
+/** True only in a build with both settings (the public site). Like the tracker,
+ * anything shown only when this is true is dropped from other builds. */
+// (A plain condition, not Boolean(...): the build can see through it.)
+export const analyticsOn: boolean = URL_SETTING && KEY_SETTING ? true : false;
+
 /** Report an event (does nothing unless analytics is on, see above). */
 export const track: (event: AnalyticsEvent) => void =
   URL_SETTING && KEY_SETTING
