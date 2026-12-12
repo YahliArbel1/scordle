@@ -4,6 +4,7 @@ import type { CSSProperties } from "react";
 import type { Colors, Match } from "../engine/types";
 import { getCompetitionColors, textColorOn } from "./colors";
 import { iconPath, PIXEL_ICONS, type PixelIconName } from "./pixelIcons";
+import { analyticsOn } from "../analytics";
 
 /**
  * A pixel-art symbol (▸ ◂ ● ★ ◆ ✗) in the current text color, sized to the
@@ -56,7 +57,8 @@ export function CompetitionBar({ match }: { match: Match }) {
 /**
  * The fine print at the bottom of the home and results screens: Scordle is not
  * official, and a link to the third-party notices (font licenses), which the
- * fonts' license (OFL) asks us to ship with them.
+ * fonts' license (OFL) asks us to ship with them. Where plays are counted
+ * (the public site only, src/analytics.ts), a privacy line as well (SPEC 9).
  */
 export function LegalNote() {
   // BASE_URL is "/scordle/" on GitHub Pages; files in public/ are served from there.
@@ -65,6 +67,7 @@ export function LegalNote() {
     <footer className="legal-note">
       Scordle is an independent fan game, not affiliated with or endorsed by UEFA, FIFA or any club
       or player. · <a href={notices}>Credits</a>
+      {analyticsOn && " · No cookies."}
     </footer>
   );
 }

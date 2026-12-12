@@ -9,7 +9,7 @@ import { join } from "node:path";
 const dir = process.argv[2] ?? "dist";
 // Anything that would point at an analytics service, or the analytics code
 // itself (field names only src/analytics.ts uses). Matched without case.
-const FORBIDDEN = ["posthog", "/i/v0/e", "phc_", "$process_person_profile", "distinct_id", "api_key"];
+const FORBIDDEN = ["posthog", "/i/v0/e", "phc_", "$process_person_profile", "distinct_id", "api_key", "no cookies."];
 
 async function files(folder) {
   const entries = await readdir(folder, { withFileTypes: true });
