@@ -1,5 +1,7 @@
 # CI/CD for Scordle.
-# - On every push and pull request: install, test, typecheck and build.
+# - On every push and pull request: install, test, typecheck and build, and
+#   check that build has no analytics (src/analytics.ts).
+# - On pushes to main: build again with the analytics settings, for Pages only.
 # - On pushes to main only (e.g. after merging a PR): publish the built site
 #   to GitHub Pages at https://yahliarbel1.github.io/scordle/
 name: Build and deploy
@@ -46,6 +48,17 @@ jobs:
       # must hold no analytics code, address or key (src/analytics.ts).
       - name: Check the build has no analytics
         run: node scripts/check-no-analytics.mjs dist
+
+      # The public site only (not on pull requests): build again, this time
+      # with the anonymous analytics settings (SPEC 9). They live in the repo's
+      # Settings > Secrets and variables > Actions > Variables, not in the code.
+      # If they aren't set, the build is the same as above (no analytics).
+      - name: Build the public site with analytics
+        if: github.event_name != 'pull_request'
+        run: npm run build
+        env:
+          VITE_ANALYTICS_URL: ${{ vars.ANALYTICS_URL }}
+          VITE_ANALYTICS_KEY: ${{ vars.ANALYTICS_KEY }}
 
       - name: Hand dist/ over to the deploy job
         if: github.event_name != 'pull_request'
