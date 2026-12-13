@@ -2339,7 +2339,7 @@ button.hint-box:focus-visible {
     gap: 22px;
   }
 
-  .home .archive-link {
+  .home .home-links {
     margin-top: 28px;
   }
 }
@@ -2350,7 +2350,7 @@ button.hint-box:focus-visible {
     gap: 32px;
   }
 
-  .home .archive-link {
+  .home .home-links {
     margin-top: 48px;
   }
 }
@@ -2538,21 +2538,32 @@ button.hint-box:focus-visible {
 
 /* ---------- Install app (InstallLink.tsx), phones only ---------- */
 
-.install-link {
-  display: block;
-  margin: -4px auto 0;
-  padding: 6px 12px;
-  font-size: 0.55rem;
-  color: var(--muted);
-  background: none;
-  border: none;
+/* Archive and Install app under the cards: two matching small buttons in a row. */
+.home-links {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.home-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 14px;
+  font-size: 0.6rem;
+  line-height: 1;
+  color: var(--accent);
+  background: rgba(8, 21, 15, 0.6);
+  border: 2px solid var(--accent);
+  border-radius: 999px;
   cursor: pointer;
 }
 
-.install-link:hover,
-.install-link:focus-visible {
-  color: var(--text);
-  text-decoration: underline;
+.home-link:hover,
+.home-link:focus-visible {
+  color: var(--accent-ink);
+  background: var(--accent);
 }
 
 .install-dialog {

@@ -89,10 +89,13 @@ export function HomePage({ daily, israel, onArchive }: HomePageProps) {
         )}
       </div>
 
-      <button type="button" className="archive-link pixel" onClick={onArchive}>
-        <PixelIcon name="play" /> Archive · play past days
-      </button>
-      <InstallLink />
+      {/* Archive and (on phones) Install, side by side as two small buttons. */}
+      <div className="home-links">
+        <button type="button" className="home-link pixel" onClick={onArchive}>
+          <PixelIcon name="play" /> Archive
+        </button>
+        <InstallLink />
+      </div>
 
       <LegalNote />
     </main>
