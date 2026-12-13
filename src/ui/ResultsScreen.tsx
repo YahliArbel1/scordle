@@ -38,14 +38,17 @@ interface ResultsScreenProps {
   onReplay: () => void;
 }
 
-/** "Streak 5 days · Best 12" under today's results (streak.ts). */
+/** "5-day streak" and "Longest streak: 12" under today's results (streak.ts). */
 function StreakLine({ mode, day }: { mode: GameMode; day: number }) {
   const { current, best } = streakIn(mode, day, browserStorage());
   if (current === 0) return null;
   return (
-    <p className="streak-line pixel">
-      <PixelIcon name="flame" /> Streak {current} {current === 1 ? "day" : "days"} · Best {best}
-    </p>
+    <div className="streak-line">
+      <p className="streak-now pixel">
+        <PixelIcon name="flame" /> {current}-day streak
+      </p>
+      <p className="streak-best pixel">Longest streak: {best}</p>
+    </div>
   );
 }
 
