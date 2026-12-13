@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { canPromptInstall, installWay, onInstallOfferChange, promptInstall } from "./install";
+import { PixelIcon } from "./shared";
 import { openedAsApp } from "./splash";
 
 /**
@@ -25,8 +26,8 @@ export function InstallLink() {
 
   return (
     <>
-      <button type="button" className="install-link pixel" onClick={install}>
-        Install app
+      <button type="button" className="home-link pixel" onClick={install}>
+        <PixelIcon name="download" /> Install app
       </button>
       {way === "ios" && (
         <dialog ref={dialog} className="share-dialog install-dialog" aria-label="Install Scordle">

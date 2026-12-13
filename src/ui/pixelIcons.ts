@@ -4,7 +4,7 @@
 // grid (7x7, the bulb 11x11 for its detail): "X" is a filled square, "." is
 // empty. PixelIcon (shared.tsx) draws them as SVG.
 
-export type PixelIconName = "play" | "back" | "dot" | "star" | "diamond" | "cross" | "bulb" | "flame";
+export type PixelIconName = "play" | "back" | "dot" | "star" | "diamond" | "cross" | "bulb" | "flame" | "download";
 
 export const PIXEL_ICONS: Record<PixelIconName, string[]> = {
   play: [
@@ -86,6 +86,16 @@ export const PIXEL_ICONS: Record<PixelIconName, string[]> = {
     ".XX.XX.",
     "XX...XX",
     "X.....X",
+  ],
+  // An arrow down onto a line: "Install app".
+  download: [
+    "...X...",
+    "...X...",
+    ".X.X.X.",
+    "..XXX..",
+    "...X...",
+    ".......",
+    "XXXXXXX",
   ],
 };
 
