@@ -8,6 +8,12 @@
          (e.g. Samsung Internet) not to darken it again. -->
     <meta name="color-scheme" content="dark" />
     <title>Scordle</title>
+    <!-- Icons and the "Add to Home Screen" card (made by scripts/make-icons.mjs).
+         The manifest opens the home-screen shortcut like an app, without the
+         browser's address bar; in a browser the site stays a normal page. -->
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
   </head>
   <body>
     <div id="root"></div>
