@@ -269,6 +269,10 @@ same comments style. Rules (all checked by `src/data/validateMatch.ts`):
   `difficultyRating: { fame, score, scorers }` only after the user says yes
   (or changes a score), then run the step 5 checks again. Never write a
   difficulty level by hand: the code computes it.
+  Then add the match's id and its level (`"easy"` / `"medium"` / `"hard"`,
+  as the rater computed) to the list of approved levels in
+  `src/engine/difficulty.test.ts` ("gives the game's matches the levels the
+  user approved"): the test fails for any match missing from it.
 - **finalScore**: the score at the final whistle, **after extra time** if
   there was any, **never** counting a shootout; must equal the goals listed.
 - **extraTime**: `extraTime: true` only if the match went to extra time;
@@ -317,7 +321,8 @@ until the user says yes.
 
 1. From an up-to-date `main`: `git switch main`, `git pull`,
    `git switch -c data/<match id>`.
-2. Commit only the match file, `matches.ts` and (if changed) `competitions.ts`.
+2. Commit only the match file, `matches.ts`, `difficulty.test.ts` (the
+   approved level) and (if changed) `competitions.ts`.
    **Write the commit message and the PR body to files** and use
    `git commit -F <file>` and `gh pr create --body-file <file>`: in Windows
    PowerShell 5.1, quotes inside inline messages break the command.
