@@ -6,6 +6,7 @@ import { ArchiveScreen } from "./ui/ArchiveScreen";
 import { Game } from "./ui/Game";
 import { HomePage } from "./ui/HomePage";
 import { openedAsApp } from "./ui/splash";
+import { streakIn } from "./ui/streak";
 import { SplashScreen } from "./ui/SplashScreen";
 import { browserStorage, loadGuess } from "./ui/savedGuess";
 import { homeBoards, matchBoards, type BoardPanel } from "./ui/stadium/adBoards";
@@ -78,11 +79,17 @@ export function App() {
       <StadiumBackground palette={crowd} boards={boards} />
       {view.kind === "home" && (
         <HomePage
-          daily={{ ...today.daily, played: played("daily", today.daily.day), onPlay: () => setView({ kind: "today", mode: "daily" }) }}
+          daily={{
+            ...today.daily,
+            played: played("daily", today.daily.day),
+            streak: streakIn(modes.daily, today.daily.day, browserStorage()).current,
+            onPlay: () => setView({ kind: "today", mode: "daily" }),
+          }}
           israel={{
             ...today.israel,
             start: modes.israel.start,
             played: played("israel", today.israel.day),
+            streak: today.israel.started ? streakIn(modes.israel, today.israel.day, browserStorage()).current : 0,
             onPlay: () => setView({ kind: "today", mode: "israel" }),
           }}
           onArchive={() => goArchive("daily")}

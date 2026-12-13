@@ -2466,3 +2466,36 @@ button.hint-box:focus-visible {
   color: var(--accent);
   text-shadow: 0 min(2.3vw, 1.5vh) 0 var(--night);
 }
+
+/* The streak (ui/streak.ts): a small flame badge in a mode card's top right
+   corner on the home page (out of the flow, so the page doesn't grow), and a
+   line above the countdown on today's results. */
+.home .arcade-btn {
+  position: relative;
+}
+
+.streak-badge {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  font-size: 0.7rem;
+  color: #fff;
+  background: rgba(8, 21, 15, 0.82);
+  border-radius: 4px;
+}
+
+.streak-badge .pixel-icon,
+.streak-line .pixel-icon {
+  color: #ff8a1f;
+}
+
+.streak-line {
+  margin: 0 0 6px;
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--text);
+}

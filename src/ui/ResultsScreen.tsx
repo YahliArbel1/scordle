@@ -3,6 +3,8 @@ import { competitions } from "../data/competitions";
 import { modes, type GameMode } from "../data/modes";
 import type { Match } from "../engine/types";
 import { NextDaily } from "./NextDaily";
+import { browserStorage } from "./savedGuess";
+import { streakIn } from "./streak";
 import { copyLink, saveCard, sendCard, shareCaption, type ShareOutcome, type ShareTarget } from "./share";
 import { cardToFile, ShareCard } from "./ShareCard";
 import { shareCardFileName, type CardInput } from "./shareCardLayout";
@@ -34,6 +36,17 @@ interface ResultsScreenProps {
   onPlayAgain?: () => void;
   /** Plays the match animation again from the start. */
   onReplay: () => void;
+}
+
+/** "Streak 5 days · Best 12" under today's results (streak.ts). */
+function StreakLine({ mode, day }: { mode: GameMode; day: number }) {
+  const { current, best } = streakIn(mode, day, browserStorage());
+  if (current === 0) return null;
+  return (
+    <p className="streak-line pixel">
+      <PixelIcon name="flame" /> Streak {current} {current === 1 ? "day" : "days"} · Best {best}
+    </p>
+  );
 }
 
 /** ✓ +3 for a hit, ✗ for a miss, – when there was nothing to guess. */
@@ -438,7 +451,8 @@ export function ResultsScreen({
 
       {context === "today" ? (
         <>
-          {/* The end of the page: done for today, when the next match comes, and more to play. */}
+          {/* The end of the page: the streak, when the next match comes, and more to play. */}
+          <StreakLine mode={mode} day={day} />
           <NextDaily day={day} start={mode.start} />
           {onArchive && (
             <button type="button" className="archive-link pixel" onClick={onArchive}>

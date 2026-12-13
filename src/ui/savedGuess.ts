@@ -86,6 +86,9 @@ function isGuessFor(data: unknown, match: Match): data is Guess {
     return false;
   }
 
+  const { playedLate } = data as Record<string, unknown>;
+  if (playedLate !== undefined && typeof playedLate !== "boolean") return false;
+
   if (!Array.isArray(goals)) return false;
   const goalsOk = goals.every((g: unknown) => {
     if (typeof g !== "object" || g === null) return false;

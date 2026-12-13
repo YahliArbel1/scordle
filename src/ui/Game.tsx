@@ -115,7 +115,14 @@ export function Game({
 
   const submit = () => {
     // The guess keeps the price the player was shown, so that is what they pay.
-    const guess: Guess = { matchId: match.id, score, goals, ...(hintUsed && { hintCost: todaysHintCost }) };
+    // From the archive: saved as played late, so it doesn't count for the streak (streak.ts).
+    const guess: Guess = {
+      matchId: match.id,
+      score,
+      goals,
+      ...(hintUsed && { hintCost: todaysHintCost }),
+      ...(past && { playedLate: true }),
+    };
     // If the browser blocks saving, the game still works; only a reload forgets the guess.
     saveGuess(storage, day, guess, mode.id);
     const view = buildResults(match, guess);
