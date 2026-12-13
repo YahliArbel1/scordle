@@ -21,6 +21,7 @@ import { london2025 } from "../engine/fixtures/london-2025";
 import { lusail2022Final } from "../engine/fixtures/lusail-2022-final";
 import { lusail2022Group } from "../engine/fixtures/lusail-2022-group";
 import { lusail2022Sf } from "../engine/fixtures/lusail-2022-sf";
+import { madrid2017 } from "../engine/fixtures/madrid-2017";
 import { madrid2022 } from "../engine/fixtures/madrid-2022";
 import { manchester2012 } from "../engine/fixtures/manchester-2012";
 import { mexicoCity1986 } from "../engine/fixtures/mexico-city-1986";
@@ -85,4 +86,6 @@ export const matches: Match[] = [
   munich2025,
   rio2021,
   moscow2018,
+  // #35 31 Dec 2026, added at the end.
+  madrid2017,
 ];
