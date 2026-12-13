@@ -3,8 +3,8 @@
 // browser tab the site opens straight away.
 
 /** How long the "S" stays fully visible, then how long it takes to fade out. */
-export const SPLASH_HOLD_MS = 500;
-export const SPLASH_FADE_MS = 300;
+export const SPLASH_HOLD_MS = 800;
+export const SPLASH_FADE_MS = 400;
 
 /**
  * True when the page was opened from a home-screen shortcut (the manifest's
