@@ -4,7 +4,7 @@
 // grid (7x7, the bulb 11x11 for its detail): "X" is a filled square, "." is
 // empty. PixelIcon (shared.tsx) draws them as SVG.
 
-export type PixelIconName = "play" | "back" | "dot" | "star" | "diamond" | "cross" | "bulb";
+export type PixelIconName = "play" | "back" | "dot" | "star" | "diamond" | "cross" | "bulb" | "flame";
 
 export const PIXEL_ICONS: Record<PixelIconName, string[]> = {
   play: [
@@ -67,6 +67,16 @@ export const PIXEL_ICONS: Record<PixelIconName, string[]> = {
     "...........",
     "...XXXXX...",
     "....XXX....",
+  ],
+  // A flame: the streak (days in a row).
+  flame: [
+    "...X...",
+    "..XX...",
+    "..XXX.X",
+    ".XXXXXX",
+    "XXX.XXX",
+    "XX...XX",
+    ".XXXXX.",
   ],
   cross: [
     "X.....X",

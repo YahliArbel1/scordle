@@ -6,6 +6,8 @@ interface ModeCardProps {
   label: string;
   /** true once today's guess is submitted: the button then opens the results. */
   played: boolean;
+  /** Days in a row played on their day (streak.ts); 0 shows nothing. */
+  streak: number;
   onPlay: () => void;
 }
 
@@ -19,6 +21,16 @@ interface HomePageProps {
   };
   /** Opens the archive: every past day of both games. */
   onArchive: () => void;
+}
+
+/** A flame and the streak in the card's top right corner (nothing for 0). */
+function StreakBadge({ days }: { days: number }) {
+  if (days === 0) return null;
+  return (
+    <span className="streak-badge pixel" aria-label={`Streak: ${days} ${days === 1 ? "day" : "days"} in a row`}>
+      <PixelIcon name="flame" /> {days}
+    </span>
+  );
 }
 
 /** "Kick off" or "See your results", with the arrow. */
@@ -54,6 +66,7 @@ export function HomePage({ daily, israel, onArchive }: HomePageProps) {
           <span className="mode-title">Daily Game</span>
           <span className="mode-text">One match a day. Same for everyone.</span>
           <Cta played={daily.played} />
+          <StreakBadge days={daily.streak} />
         </button>
 
         {israel.started ? (
@@ -64,6 +77,7 @@ export function HomePage({ daily, israel, onArchive }: HomePageProps) {
             <span className="mode-title">Israeli Daily Game</span>
             <span className="mode-text">Israeli football's biggest nights.</span>
             <Cta played={israel.played} />
+            <StreakBadge days={israel.streak} />
           </button>
         ) : (
           <button type="button" className="arcade-btn israel" disabled>

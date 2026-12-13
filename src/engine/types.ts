@@ -159,4 +159,9 @@ export interface Guess {
    * time (engine/hint.ts); missing means no hint was used.
    */
   hintCost?: number;
+  /**
+   * True when a past day was played later, from the archive: it doesn't count
+   * for the streak (ui/streak.ts). Missing means played on its day.
+   */
+  playedLate?: boolean;
 }
