@@ -5,6 +5,8 @@ import { archiveEntries } from "./ui/archive";
 import { ArchiveScreen } from "./ui/ArchiveScreen";
 import { Game } from "./ui/Game";
 import { HomePage } from "./ui/HomePage";
+import { openedAsApp } from "./ui/splash";
+import { SplashScreen } from "./ui/SplashScreen";
 import { browserStorage, loadGuess } from "./ui/savedGuess";
 import { homeBoards, matchBoards, type BoardPanel } from "./ui/stadium/adBoards";
 import type { CrowdPalette } from "./ui/stadium/crowd";
@@ -66,8 +68,12 @@ export function App() {
   );
   const boards = useMemo<BoardPanel[]>(() => (match ? matchBoards(match) : homeBoards()), [match]);
 
+  // Opened from the phone's home screen: a short opening screen first (ui/splash.ts).
+  const [splash] = useState(() => openedAsApp((query) => window.matchMedia(query), window.navigator as { standalone?: boolean }));
+
   return (
     <>
+      {splash && <SplashScreen />}
       <PitchBackground />
       <StadiumBackground palette={crowd} boards={boards} />
       {view.kind === "home" && (
