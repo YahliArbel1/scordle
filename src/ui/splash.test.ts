@@ -21,7 +21,7 @@ describe("openedAsApp", () => {
 });
 
 describe("splash timing", () => {
-  it("lasts 0.8 seconds in all", () => {
-    expect(SPLASH_HOLD_MS + SPLASH_FADE_MS).toBe(800);
+  it("lasts 1.2 seconds in all", () => {
+    expect(SPLASH_HOLD_MS + SPLASH_FADE_MS).toBe(1200);
   });
 });
