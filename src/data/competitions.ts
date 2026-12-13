@@ -28,6 +28,13 @@ export const competitions: Record<string, Competition> = {
     name: "Premier League",
     colors: { primary: "#3d195b", secondary: "#ffffff" },
   },
+  // Approximate brand colors for the LaLiga Santander era, not taken from an
+  // official brand guide.
+  laliga: {
+    id: "laliga",
+    name: "La Liga",
+    colors: { primary: "#ee2523", secondary: "#ffffff" },
+  },
   copa: {
     id: "copa",
     name: "Copa América",

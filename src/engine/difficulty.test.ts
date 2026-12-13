@@ -88,6 +88,7 @@ describe("matchDifficulty", () => {
       "2025-05-31-ucl-final-psg-int": "medium",
       "2021-07-10-copa-final-arg-bra": "easy",
       "2018-07-15-wc-final-fra-cro": "easy",
+      "2017-04-23-laliga-md33-rma-bar": "medium",
     });
   });
 
