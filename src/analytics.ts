@@ -15,7 +15,8 @@ import type { ModeId } from "./data/modes";
 
 /** What the game reports. `number` is the day as shown to players (#1 = 1). */
 export type AnalyticsEvent =
-  | { name: "visit" }
+  | { name: "visit"; app: boolean }
+  | { name: "install" }
   | { name: "start"; mode: ModeId; number: number; past: boolean }
   | { name: "finish"; mode: ModeId; number: number; past: boolean; points: number; hintUsed: boolean }
   | { name: "share"; mode: ModeId; number: number; how: "send" | "save" | "link" };

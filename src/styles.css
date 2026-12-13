@@ -2535,3 +2535,50 @@ button.hint-box:focus-visible {
   font-size: 0.6rem;
   color: var(--muted);
 }
+
+/* ---------- Install app (InstallLink.tsx), phones only ---------- */
+
+.install-link {
+  display: block;
+  margin: -4px auto 0;
+  padding: 6px 12px;
+  font-size: 0.55rem;
+  color: var(--muted);
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.install-link:hover,
+.install-link:focus-visible {
+  color: var(--text);
+  text-decoration: underline;
+}
+
+.install-dialog {
+  width: min(88vw, 360px);
+  text-align: center;
+}
+
+.install-title {
+  margin: 4px 0 12px;
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  text-transform: uppercase;
+  line-height: 1.1;
+}
+
+.install-steps {
+  margin: 0 0 8px;
+  padding-left: 1.4em;
+  text-align: left;
+  line-height: 1.5;
+}
+
+.install-steps li + li {
+  margin-top: 6px;
+}
+
+.install-dialog .share-close {
+  margin: 4px auto 0;
+}

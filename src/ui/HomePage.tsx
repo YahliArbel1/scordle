@@ -1,4 +1,5 @@
 import { dateLabel } from "./dailyText";
+import { InstallLink } from "./InstallLink";
 import { LegalNote, PixelIcon } from "./shared";
 
 interface ModeCardProps {
@@ -91,6 +92,7 @@ export function HomePage({ daily, israel, onArchive }: HomePageProps) {
       <button type="button" className="archive-link pixel" onClick={onArchive}>
         <PixelIcon name="play" /> Archive · play past days
       </button>
+      <InstallLink />
 
       <LegalNote />
     </main>

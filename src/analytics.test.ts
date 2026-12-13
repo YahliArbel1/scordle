@@ -32,7 +32,8 @@ describe("eventBody", () => {
   });
 
   it("sends nothing but the name for a visit", () => {
-    expect(eventBody(CONFIG, { name: "visit" }, "page-1").properties).toEqual({ $process_person_profile: false });
+    expect(eventBody(CONFIG, { name: "visit", app: true }, "page-1").properties).toEqual({ app: true, $process_person_profile: false });
+    expect(eventBody(CONFIG, { name: "install" }, "page-1").properties).toEqual({ $process_person_profile: false });
   });
 });
 
