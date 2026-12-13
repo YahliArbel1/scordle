@@ -2438,3 +2438,31 @@ button.hint-box:focus-visible {
     margin: 0;
   }
 }
+
+/* The opening screen when opened like an app (ui/splash.ts): the app icon's
+   "S" on the grass (scripts/make-icons.mjs), over everything, fading out.
+   (With "reduce motion" on, the rule above turns the fade into a cut.) */
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  background: repeating-linear-gradient(90deg, #1d5a32 0 12.5vw, #226b3b 12.5vw 25vw);
+  opacity: 1;
+  transition-property: opacity;
+  transition-timing-function: ease-out;
+}
+
+.splash.fading {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.splash-s {
+  font-family: var(--font-display);
+  font-size: min(70vw, 45vh);
+  line-height: 1;
+  color: var(--accent);
+  text-shadow: 0 min(2.3vw, 1.5vh) 0 var(--night);
+}
