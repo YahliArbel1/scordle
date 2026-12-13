@@ -2483,19 +2483,55 @@ button.hint-box:focus-visible {
   gap: 6px;
   padding: 5px 8px;
   font-size: 0.7rem;
-  color: #fff;
+  line-height: 1;
+  color: #ff8a1f;
   background: rgba(8, 21, 15, 0.82);
   border-radius: 4px;
 }
 
-.streak-badge .pixel-icon,
-.streak-line .pixel-icon {
+.streak-line {
+  margin: 20px 0 10px;
+  text-align: center;
+}
+
+.streak-now {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  font-size: 0.95rem;
+  line-height: 1;
   color: #ff8a1f;
 }
 
-.streak-line {
-  margin: 0 0 6px;
-  text-align: center;
-  font-size: 0.75rem;
-  color: var(--text);
+/* The flame exactly as tall as the pixel font's capitals and digits (7 of its
+   8 pixel rows, i.e. 0.875em), lined up with their top edge: the font draws
+   them at the top of the line, so centring the boxes leaves the text higher. */
+.streak-badge,
+.streak-now {
+  align-items: flex-start;
+}
+
+/* The home badge is flat (no 3D shadow on the number). On the results line the
+   number keeps the arcade shadow and the flame gets the same one. */
+.streak-badge {
+  text-shadow: none;
+}
+
+.streak-now .pixel-icon {
+  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.6));
+}
+
+.streak-badge .pixel-icon,
+.streak-now .pixel-icon {
+  width: 0.875em;
+  height: 0.875em;
+  vertical-align: 0;
+}
+
+.streak-best {
+  margin: 8px 0 0;
+  font-size: 0.6rem;
+  color: var(--muted);
 }
