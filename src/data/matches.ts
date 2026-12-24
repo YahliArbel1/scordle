@@ -33,6 +33,8 @@ import { rio2014 } from "../engine/fixtures/rio-2014";
 import { rio2021 } from "../engine/fixtures/rio-2021";
 import { saintDenis2016 } from "../engine/fixtures/saint-denis-2016";
 import { salvador2014 } from "../engine/fixtures/salvador-2014";
+import { kyiv2012 } from "../engine/fixtures/kyiv-2012";
+import { alRayyan2022 } from "../engine/fixtures/al-rayyan-2022";
 import type { Match } from "../engine/types";
 
 /**
@@ -88,4 +90,7 @@ export const matches: Match[] = [
   moscow2018,
   // #35 31 Dec 2026, added at the end.
   madrid2017,
+  // #36 1 Jan 2027, #37 2 Jan 2027, added at the end.
+  kyiv2012,
+  alRayyan2022,
 ];
