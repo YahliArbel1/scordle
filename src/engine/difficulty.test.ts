@@ -94,6 +94,9 @@ describe("matchDifficulty", () => {
       "2026-07-19-wc-final-esp-arg": "easy",
       "2026-07-05-wc-r16-mex-eng": "medium",
       "2026-07-07-wc-r16-arg-egy": "medium",
+      "2026-07-01-wc-r32-bel-sen": "medium",
+      "2026-06-26-wc-group-nor-fra": "medium",
+      "2026-06-13-wc-group-bra-mar": "medium",
     });
   });
 
