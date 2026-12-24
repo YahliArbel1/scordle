@@ -38,6 +38,9 @@ import { alRayyan2022 } from "../engine/fixtures/al-rayyan-2022";
 import { eastRutherford2026 } from "../engine/fixtures/east-rutherford-2026";
 import { mexicoCity2026 } from "../engine/fixtures/mexico-city-2026";
 import { atlanta2026 } from "../engine/fixtures/atlanta-2026";
+import { eastRutherford2026Group } from "../engine/fixtures/east-rutherford-2026-group";
+import { seattle2026 } from "../engine/fixtures/seattle-2026";
+import { foxborough2026 } from "../engine/fixtures/foxborough-2026";
 import type { Match } from "../engine/types";
 
 /**
@@ -100,4 +103,8 @@ export const matches: Match[] = [
   eastRutherford2026,
   mexicoCity2026,
   atlanta2026,
+  // #41 6 Jan 2027, #42 7 Jan, #43 8 Jan, added at the end.
+  eastRutherford2026Group,
+  seattle2026,
+  foxborough2026,
 ];
