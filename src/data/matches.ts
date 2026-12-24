@@ -35,6 +35,9 @@ import { saintDenis2016 } from "../engine/fixtures/saint-denis-2016";
 import { salvador2014 } from "../engine/fixtures/salvador-2014";
 import { kyiv2012 } from "../engine/fixtures/kyiv-2012";
 import { alRayyan2022 } from "../engine/fixtures/al-rayyan-2022";
+import { eastRutherford2026 } from "../engine/fixtures/east-rutherford-2026";
+import { mexicoCity2026 } from "../engine/fixtures/mexico-city-2026";
+import { atlanta2026 } from "../engine/fixtures/atlanta-2026";
 import type { Match } from "../engine/types";
 
 /**
@@ -93,4 +96,8 @@ export const matches: Match[] = [
   // #36 1 Jan 2027, #37 2 Jan 2027, added at the end.
   kyiv2012,
   alRayyan2022,
+  // #38 3 Jan 2027, #39 4 Jan, #40 5 Jan, added at the end.
+  eastRutherford2026,
+  mexicoCity2026,
+  atlanta2026,
 ];

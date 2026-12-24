@@ -91,6 +91,9 @@ describe("matchDifficulty", () => {
       "2017-04-23-laliga-md33-rma-bar": "medium",
       "2012-07-01-euro-final-esp-ita": "medium",
       "2022-11-23-wc-group-ger-jpn": "medium",
+      "2026-07-19-wc-final-esp-arg": "easy",
+      "2026-07-05-wc-r16-mex-eng": "medium",
+      "2026-07-07-wc-r16-arg-egy": "medium",
     });
   });
 
