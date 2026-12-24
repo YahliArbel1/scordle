@@ -89,6 +89,8 @@ describe("matchDifficulty", () => {
       "2021-07-10-copa-final-arg-bra": "easy",
       "2018-07-15-wc-final-fra-cro": "easy",
       "2017-04-23-laliga-md33-rma-bar": "medium",
+      "2012-07-01-euro-final-esp-ita": "medium",
+      "2022-11-23-wc-group-ger-jpn": "medium",
     });
   });
 

@@ -32,6 +32,21 @@ describe("daily order", () => {
     "2025-04-08-ucl-qf-ars-rma", // #11
     "2024-07-14-euro-final-esp-eng", // #12
     "2014-07-13-wc-final-ger-arg", // #13, 9 Dec 2026
+    "2019-05-08-ucl-sf-aja-tot", // #14
+    "2006-07-09-wc-final-ita-fra", // #15
+    "2018-05-26-ucl-final-rma-liv", // #16
+    "2018-06-30-wc-r16-fra-arg", // #17
+    "2020-08-14-ucl-qf-bar-bay", // #18
+    "2016-07-10-euro-final-por-fra", // #19
+    "2012-05-19-ucl-final-bay-che", // #20
+    "2010-07-11-wc-final-ned-esp", // #21
+    "2014-06-13-wc-group-esp-ned", // #22
+    "2023-03-05-pl-liv-mun", // #23
+    "2024-07-09-euro-sf-esp-fra", // #24
+    "2022-05-04-ucl-sf-rma-mci", // #25
+    "2014-05-24-ucl-final-rma-atm", // #26
+    "2022-12-13-wc-sf-arg-cro", // #27
+    "2010-07-02-wc-qf-uru-gha", // #28, 24 Dec 2026
   ];
 
   it("never moves a day that was already played", () => {
