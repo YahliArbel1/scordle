@@ -115,6 +115,9 @@ describe("matchDifficulty", () => {
       "2022-03-09-ucl-r16-rma-psg": "medium",
       "2023-06-10-ucl-final-mci-int": "easy",
       "2024-05-08-ucl-sf-rma-bay": "medium",
+      "2025-05-06-ucl-sf-int-bar": "medium",
+      "2024-05-22-uel-final-ata-lev": "medium",
+      "2026-07-15-wc-sf-eng-arg": "medium",
     });
   });
 
