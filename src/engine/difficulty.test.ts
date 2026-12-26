@@ -112,6 +112,9 @@ describe("matchDifficulty", () => {
       "2022-12-06-wc-r16-mar-esp": "easy",
       "2021-06-28-euro-r16-fra-sui": "hard",
       "2018-04-10-ucl-qf-rom-bar": "medium",
+      "2022-03-09-ucl-r16-rma-psg": "medium",
+      "2023-06-10-ucl-final-mci-int": "easy",
+      "2024-05-08-ucl-sf-rma-bay": "medium",
     });
   });
 
