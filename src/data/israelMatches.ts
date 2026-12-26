@@ -23,6 +23,9 @@ import { turin2022Mhf } from "../engine/fixtures/israel/turin-2022-mhf";
 import { piraeus2022Hai } from "../engine/fixtures/israel/piraeus-2022-hai";
 import { haifa2019Aut } from "../engine/fixtures/israel/haifa-2019-aut";
 import { telAviv2021Cup } from "../engine/fixtures/israel/tel-aviv-2021-cup";
+import { jerusalem2022Cup } from "../engine/fixtures/israel/jerusalem-2022-cup";
+import { haifa2023Cup } from "../engine/fixtures/israel/haifa-2023-cup";
+import { telAviv2025Bei } from "../engine/fixtures/israel/tel-aviv-2025-bei";
 import type { Match } from "../engine/types";
 
 /** The first Israel daily game (Israel #1), as a "YYYY-MM-DD" date. */
@@ -62,4 +65,8 @@ export const israelMatches: Match[] = [
   piraeus2022Hai,
   haifa2019Aut,
   telAviv2021Cup,
+  // #26 14 Jan 2027, #27 15 Jan, #28 16 Jan, added at the end.
+  jerusalem2022Cup,
+  haifa2023Cup,
+  telAviv2025Bei,
 ];
