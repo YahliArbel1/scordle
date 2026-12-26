@@ -44,6 +44,9 @@ import { foxborough2026 } from "../engine/fixtures/foxborough-2026";
 import { alKhor2022 } from "../engine/fixtures/al-khor-2022";
 import { lusail2022R16 } from "../engine/fixtures/lusail-2022-r16";
 import { gelsenkirchen2024 } from "../engine/fixtures/gelsenkirchen-2024";
+import { london2021EngDen } from "../engine/fixtures/london-2021-eng-den";
+import { london2021ItaEsp } from "../engine/fixtures/london-2021-ita-esp";
+import { london2021EngGer } from "../engine/fixtures/london-2021-eng-ger";
 import type { Match } from "../engine/types";
 
 /**
@@ -114,4 +117,8 @@ export const matches: Match[] = [
   alKhor2022,
   lusail2022R16,
   gelsenkirchen2024,
+  // #47 12 Jan 2027, #48 13 Jan, #49 14 Jan, added at the end.
+  london2021EngDen,
+  london2021ItaEsp,
+  london2021EngGer,
 ];

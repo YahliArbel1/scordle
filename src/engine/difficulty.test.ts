@@ -100,6 +100,9 @@ describe("matchDifficulty", () => {
       "2022-12-10-wc-qf-eng-fra": "medium",
       "2022-12-06-wc-r16-por-sui": "hard",
       "2024-06-30-euro-r16-eng-svk": "medium",
+      "2021-07-07-euro-sf-eng-den": "medium",
+      "2021-07-06-euro-sf-ita-esp": "medium",
+      "2021-06-29-euro-r16-eng-ger": "medium",
     });
   });
 
