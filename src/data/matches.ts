@@ -50,6 +50,9 @@ import { london2021EngGer } from "../engine/fixtures/london-2021-eng-ger";
 import { dortmund2024 } from "../engine/fixtures/dortmund-2024";
 import { stuttgart2024 } from "../engine/fixtures/stuttgart-2024";
 import { gelsenkirchen2024Group } from "../engine/fixtures/gelsenkirchen-2024-group";
+import { kazan2018Group } from "../engine/fixtures/kazan-2018-group";
+import { lusail2022Qf } from "../engine/fixtures/lusail-2022-qf";
+import { alRayyan2022Qf } from "../engine/fixtures/al-rayyan-2022-qf";
 import type { Match } from "../engine/types";
 
 /**
@@ -128,4 +131,8 @@ export const matches: Match[] = [
   dortmund2024,
   stuttgart2024,
   gelsenkirchen2024Group,
+  // #53 18 Jan 2027, #54 19 Jan, #55 20 Jan, added at the end.
+  kazan2018Group,
+  lusail2022Qf,
+  alRayyan2022Qf,
 ];

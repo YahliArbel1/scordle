@@ -106,6 +106,9 @@ describe("matchDifficulty", () => {
       "2024-07-10-euro-sf-ned-eng": "medium",
       "2024-07-05-euro-qf-esp-ger": "medium",
       "2024-06-26-euro-group-geo-por": "hard",
+      "2018-06-27-wc-group-kor-ger": "medium",
+      "2022-12-09-wc-qf-ned-arg": "medium",
+      "2022-12-09-wc-qf-cro-bra": "medium",
     });
   });
 
