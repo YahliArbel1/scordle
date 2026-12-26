@@ -117,43 +117,35 @@ export const matches: Match[] = [
   moscow2018,
   // #35 31 Dec 2026, added at the end.
   madrid2017,
-  // #36 1 Jan 2027, #37 2 Jan 2027, added at the end.
-  kyiv2012,
+  // #36 1 Jan 2027 to #64 29 Jan 2027: reordered (the user's choice, 26 Dec 2026)
+  // so competitions and eras alternate; the 2026 World Cup final comes last.
+  kyiv2012, // #36
   alRayyan2022,
-  // #38 3 Jan 2027, #39 4 Jan, #40 5 Jan, added at the end.
-  eastRutherford2026,
-  mexicoCity2026,
-  atlanta2026,
-  // #41 6 Jan 2027, #42 7 Jan, #43 8 Jan, added at the end.
-  eastRutherford2026Group,
-  seattle2026,
-  foxborough2026,
-  // #44 9 Jan 2027, #45 10 Jan, #46 11 Jan, added at the end.
-  alKhor2022,
-  lusail2022R16,
-  gelsenkirchen2024,
-  // #47 12 Jan 2027, #48 13 Jan, #49 14 Jan, added at the end.
-  london2021EngDen,
-  london2021ItaEsp,
-  london2021EngGer,
-  // #50 15 Jan 2027, #51 16 Jan, #52 17 Jan, added at the end.
-  dortmund2024,
-  stuttgart2024,
-  gelsenkirchen2024Group,
-  // #53 18 Jan 2027, #54 19 Jan, #55 20 Jan, added at the end.
-  kazan2018Group,
-  lusail2022Qf,
-  alRayyan2022Qf,
-  // #56 21 Jan 2027, #57 22 Jan, #58 23 Jan, added at the end.
-  alRayyan2022R16,
-  bucharest2021,
   rome2018,
-  // #59 24 Jan 2027, #60 25 Jan, #61 26 Jan, added at the end.
+  eastRutherford2026Group,
+  bucharest2021,
+  alRayyan2022R16,
   madrid2022R16,
-  istanbul2023,
-  madrid2024,
-  // #62 27 Jan 2027, #63 28 Jan, #64 29 Jan, added at the end.
-  milan2025,
+  dortmund2024,
+  atlanta2026,
+  alKhor2022,
+  istanbul2023, // #46
+  gelsenkirchen2024,
+  lusail2022Qf,
+  gelsenkirchen2024Group,
+  seattle2026,
   dublin2024,
+  london2021EngDen,
+  alRayyan2022Qf,
+  stuttgart2024,
+  mexicoCity2026,
+  madrid2024, // #56
+  london2021ItaEsp,
+  lusail2022R16,
+  london2021EngGer,
+  foxborough2026,
+  milan2025,
   atlanta2026Sf,
+  kazan2018Group,
+  eastRutherford2026,
 ];
