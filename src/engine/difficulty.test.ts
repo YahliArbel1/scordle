@@ -109,6 +109,9 @@ describe("matchDifficulty", () => {
       "2018-06-27-wc-group-kor-ger": "medium",
       "2022-12-09-wc-qf-ned-arg": "medium",
       "2022-12-09-wc-qf-cro-bra": "medium",
+      "2022-12-06-wc-r16-mar-esp": "easy",
+      "2021-06-28-euro-r16-fra-sui": "hard",
+      "2018-04-10-ucl-qf-rom-bar": "medium",
     });
   });
 
