@@ -103,6 +103,9 @@ describe("matchDifficulty", () => {
       "2021-07-07-euro-sf-eng-den": "medium",
       "2021-07-06-euro-sf-ita-esp": "medium",
       "2021-06-29-euro-r16-eng-ger": "medium",
+      "2024-07-10-euro-sf-ned-eng": "medium",
+      "2024-07-05-euro-qf-esp-ger": "medium",
+      "2024-06-26-euro-group-geo-por": "hard",
     });
   });
 
