@@ -47,6 +47,8 @@ describe("daily order", () => {
     "2014-05-24-ucl-final-rma-atm", // #26
     "2022-12-13-wc-sf-arg-cro", // #27
     "2010-07-02-wc-qf-uru-gha", // #28, 24 Dec 2026
+    "2021-07-11-euro-final-ita-eng", // #29
+    "2024-06-01-ucl-final-bvb-rma", // #30, 26 Dec 2026
   ];
 
   it("never moves a day that was already played", () => {
