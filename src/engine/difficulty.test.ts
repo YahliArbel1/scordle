@@ -97,6 +97,9 @@ describe("matchDifficulty", () => {
       "2026-07-01-wc-r32-bel-sen": "medium",
       "2026-06-26-wc-group-nor-fra": "medium",
       "2026-06-13-wc-group-bra-mar": "medium",
+      "2022-12-10-wc-qf-eng-fra": "medium",
+      "2022-12-06-wc-r16-por-sui": "hard",
+      "2024-06-30-euro-r16-eng-svk": "medium",
     });
   });
 
