@@ -59,6 +59,9 @@ import { rome2018 } from "../engine/fixtures/rome-2018";
 import { madrid2022R16 } from "../engine/fixtures/madrid-2022-r16";
 import { istanbul2023 } from "../engine/fixtures/istanbul-2023";
 import { madrid2024 } from "../engine/fixtures/madrid-2024";
+import { milan2025 } from "../engine/fixtures/milan-2025";
+import { dublin2024 } from "../engine/fixtures/dublin-2024";
+import { atlanta2026Sf } from "../engine/fixtures/atlanta-2026-sf";
 import type { Match } from "../engine/types";
 
 /**
@@ -149,4 +152,8 @@ export const matches: Match[] = [
   madrid2022R16,
   istanbul2023,
   madrid2024,
+  // #62 27 Jan 2027, #63 28 Jan, #64 29 Jan, added at the end.
+  milan2025,
+  dublin2024,
+  atlanta2026Sf,
 ];
