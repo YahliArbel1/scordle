@@ -20,6 +20,9 @@ import { paris2024Isr } from "../engine/fixtures/israel/paris-2024-isr";
 import { telAviv2001Che } from "../engine/fixtures/israel/tel-aviv-2001-che";
 import { telAviv2026 } from "../engine/fixtures/israel/tel-aviv-2026";
 import { turin2022Mhf } from "../engine/fixtures/israel/turin-2022-mhf";
+import { piraeus2022Hai } from "../engine/fixtures/israel/piraeus-2022-hai";
+import { haifa2019Aut } from "../engine/fixtures/israel/haifa-2019-aut";
+import { telAviv2021Cup } from "../engine/fixtures/israel/tel-aviv-2021-cup";
 import type { Match } from "../engine/types";
 
 /** The first Israel daily game (Israel #1), as a "YYYY-MM-DD" date. */
@@ -55,4 +58,8 @@ export const israelMatches: Match[] = [
   backaTopola2026Isr, // straight after the first Ireland match: its hint refers to it
   haifa2015Che,
   haifa2022Ben, // #22 10 Jan 2027
+  // #23 11 Jan 2027, #24 12 Jan, #25 13 Jan, added at the end.
+  piraeus2022Hai,
+  haifa2019Aut,
+  telAviv2021Cup,
 ];

@@ -21,11 +21,11 @@ describe("Israel mode", () => {
     );
   });
 
-  it("plays its last match on 10 Jan 2027, then starts over", () => {
+  it("plays its last match on 13 Jan 2027, then starts over", () => {
     const last = israel.matches[israel.matches.length - 1]!;
-    expect(getDayNumber(new Date(2027, 0, 10, 12), israel.start)).toBe(israel.matches.length - 1);
-    expect(getDailyMatch(israel.matches, new Date(2027, 0, 10, 12), israel.start)).toBe(last);
-    expect(getDailyMatch(israel.matches, new Date(2027, 0, 11, 12), israel.start)).toBe(israel.matches[0]);
+    expect(getDayNumber(new Date(2027, 0, 13, 12), israel.start)).toBe(israel.matches.length - 1);
+    expect(getDailyMatch(israel.matches, new Date(2027, 0, 13, 12), israel.start)).toBe(last);
+    expect(getDailyMatch(israel.matches, new Date(2027, 0, 14, 12), israel.start)).toBe(israel.matches[0]);
   });
 
   it("is independent of the Daily Game: the same date gives a different match", () => {

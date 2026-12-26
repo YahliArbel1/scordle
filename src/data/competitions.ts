@@ -65,6 +65,17 @@ export const competitions: Record<string, Competition> = {
     name: "FIFA World Cup qualification",
     colors: { primary: "#326295", secondary: "#ffffff" },
   },
+  // euroq and state-cup: approximate colors, not from an official brand guide.
+  euroq: {
+    id: "euroq",
+    name: "UEFA European Championship qualifying",
+    colors: { primary: "#143cdb", secondary: "#ffffff" },
+  },
+  "state-cup": {
+    id: "state-cup",
+    name: "Israel State Cup",
+    colors: { primary: "#0038b8", secondary: "#ffffff" },
+  },
   "ligat-haal": {
     id: "ligat-haal",
     name: "Israeli Premier League",
